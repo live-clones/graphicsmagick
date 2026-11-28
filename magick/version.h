@@ -38,8 +38,8 @@ extern "C" {
 #define MagickLibVersion  0x302702
 #define MagickLibVersionText  "1.4"
 #define MagickLibVersionNumber 30,27,2
-#define MagickChangeDate   "20261125"
-#define MagickReleaseDate  "snapshot-20261125"
+#define MagickChangeDate   "20261128"
+#define MagickReleaseDate  "snapshot-20261128"
 
 /*
   The MagickLibInterfaceNewest and MagickLibInterfaceOldest defines

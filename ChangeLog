@@ -1,3 +1,7 @@
+2026-11-28  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
+
+        * Makefile.am: Bootstrap autotools-based build with Automake 1.20.
+
 2026-11-25  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
         * magick/image.h: Warn if return value from SetImageColor() or
