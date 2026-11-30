@@ -5481,6 +5481,11 @@ DrawPatternPath(Image *image,const DrawInfo *draw_info,const char *name,
   image_info->size=AllocateString(geometry->value);
   *pattern=AllocateImage(image_info);
   DestroyImageInfo(image_info);
+  if (*pattern == (Image *) NULL)
+    return(MagickFail);
+  DrawImageSetCurrentRecurseLevel(*pattern,
+                                  DrawImageGetCurrentRecurseLevel(image) > 0 ?
+                                  DrawImageGetCurrentRecurseLevel(image) : 1);
   status &= QueryColorDatabase("none",&(*pattern)->background_color,
                                &image->exception);
   if ((status &= SetImage(*pattern,OpaqueOpacity)) == MagickFail)

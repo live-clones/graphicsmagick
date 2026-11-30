@@ -1,5 +1,19 @@
 2026-11-30  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
+        * magick/render.c (DrawPatternPath): Propagate
+        [DrawImageRecursion] from the parent image to *pattern in
+        DrawPatternPath() (magick/render.c) so nested pattern rendering
+        cannot reset recursion depth to 0 and bypass the @filename
+        guard. Patch was provided by the Google Open Source Security Team
+        <ecto@google.com>.
+
+        * coders/svg.c: Validate and/or single-quote six unquoted
+        SVG-to-MVG attribute emissions in coders/svg.c (textdx, textdy,
+        svg_element_background_color fill, polygon/polyline vertices, and
+        stop-color offset) to prevent whitespace- delimited MVG command
+        injection. Patch was provided by the Google Open Source Security
+        Team <ecto@google.com>.
+
         * coders/jp2.c: Perform validation of JP2 arguments prior to
         passing them to the Jasper API. Addresses SourceForge issue "#783
         Unchecked jp2:cblkwidth=0 aborts in WriteJP2Image".

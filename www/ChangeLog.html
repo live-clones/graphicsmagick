@@ -41,6 +41,18 @@
 <p>2026-11-30  Bob Friesenhahn  &lt;<a class="reference external" href="mailto:bfriesen&#37;&#52;&#48;simple&#46;dallas&#46;tx&#46;us">bfriesen<span>&#64;</span>simple<span>&#46;</span>dallas<span>&#46;</span>tx<span>&#46;</span>us</a>&gt;</p>
 <blockquote>
 <ul class="simple">
+<li><p>magick/render.c (DrawPatternPath): Propagate
+[DrawImageRecursion] from the parent image to *pattern in
+DrawPatternPath() (magick/render.c) so nested pattern rendering
+cannot reset recursion depth to 0 and bypass the &#64;filename
+guard. Patch was provided by the Google Open Source Security Team
+&lt;<a class="reference external" href="mailto:ecto&#37;&#52;&#48;google&#46;com">ecto<span>&#64;</span>google<span>&#46;</span>com</a>&gt;.</p></li>
+<li><p>coders/svg.c: Validate and/or single-quote six unquoted
+SVG-to-MVG attribute emissions in coders/svg.c (textdx, textdy,
+svg_element_background_color fill, polygon/polyline vertices, and
+stop-color offset) to prevent whitespace- delimited MVG command
+injection. Patch was provided by the Google Open Source Security
+Team &lt;<a class="reference external" href="mailto:ecto&#37;&#52;&#48;google&#46;com">ecto<span>&#64;</span>google<span>&#46;</span>com</a>&gt;.</p></li>
 <li><p>coders/jp2.c: Perform validation of JP2 arguments prior to
 passing them to the Jasper API. Addresses SourceForge issue &quot;#783
 Unchecked jp2:cblkwidth=0 aborts in WriteJP2Image&quot;.</p></li>
