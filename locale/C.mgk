@@ -1304,6 +1304,9 @@
       <Message name="SoftClipOffsetIsOutOfRange">
         Soft clip offset is out of range
       </Message>
+      <Message name="InvalidValue">
+        Invalid argument value provided
+      </Message>
     </Error>
     <FatalError>
       <Message name="InvalidInterlaceType">

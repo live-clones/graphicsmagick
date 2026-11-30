@@ -129,18 +129,17 @@ signature) or ".asc" (ASCII armored format signature) file.  The
 distribution file and a signature file must be
 downloaded. Verification is performed by doing this::
 
-  gpg --verify GraphicsMagick-1.3.40.tar.xz.sig GraphicsMagick-1.3.40.tar.xz
+  gpg --verify GraphicsMagick-1.3.49.tar.xz.asc GraphicsMagick-1.3.49.tar.xz
 
 and you should see output similar to::
 
-  gpg: assuming signed data in 'GraphicsMagick-1.3.40.tar.xz'
-  gpg: Signature made Sun Dec 12 15:30:02 2021 CST
+  gpg: Signature made Thu 08 Oct 2026 03:02:08 PM CDT
   gpg:                using DSA key EBDFDB21B020EE8FD151A88DE301047DE1198975
-  gpg: Good signature from "Bob Friesenhahn <bfriesen@simple.dallas.tx.us>" [ultimate]
-  gpg:                 aka "Bob Friesenhahn <bfriesen@simplesystems.org>" [ultimate]
-  gpg:                 aka "Bob Friesenhahn <bfriesen@graphicsmagick.org>" [ultimate]
+  gpg: Good signature from "Bob Friesenhahn (GraphicsMagick) <graphicsmagick.project@gmail.com>" [ultimate]
   gpg:                 aka "Bob Friesenhahn <bobjfriesenhahn@gmail.com>" [ultimate]
-  gpg:                 aka "[jpeg image of size 4917]" [ultimate]
+  gpg:                 aka "[jpeg image of size 2435]" [ultimate]
+
+Notice the important text "Good signature"!
 
 Using a SHA-256 or SHA-1 checksum
 ---------------------------------

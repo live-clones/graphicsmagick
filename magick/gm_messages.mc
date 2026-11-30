@@ -1937,6 +1937,12 @@ Invalid subimage specification
 .
 
 MessageId       = +1
+SymbolicName    = OptionErrorInvalidValue
+Language        = English
+Invalid argument value provided
+.
+
+MessageId       = +1
 SymbolicName    = OptionErrorKernelRadiusIsTooSmall
 Language        = English
 kernel radius is too small

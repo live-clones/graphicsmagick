@@ -156,16 +156,14 @@ distribution file with an associated &quot;.sig&quot; (binary OpenPGP format
 signature) or &quot;.asc&quot; (ASCII armored format signature) file.  The
 distribution file and a signature file must be
 downloaded. Verification is performed by doing this:</p>
-<pre class="literal-block">gpg --verify GraphicsMagick-1.3.40.tar.xz.sig GraphicsMagick-1.3.40.tar.xz</pre>
+<pre class="literal-block">gpg --verify GraphicsMagick-1.3.49.tar.xz.asc GraphicsMagick-1.3.49.tar.xz</pre>
 <p>and you should see output similar to:</p>
-<pre class="literal-block">gpg: assuming signed data in 'GraphicsMagick-1.3.40.tar.xz'
-gpg: Signature made Sun Dec 12 15:30:02 2021 CST
+<pre class="literal-block">gpg: Signature made Thu 08 Oct 2026 03:02:08 PM CDT
 gpg:                using DSA key EBDFDB21B020EE8FD151A88DE301047DE1198975
-gpg: Good signature from &quot;Bob Friesenhahn &lt;bfriesen&#64;simple.dallas.tx.us&gt;&quot; [ultimate]
-gpg:                 aka &quot;Bob Friesenhahn &lt;bfriesen&#64;simplesystems.org&gt;&quot; [ultimate]
-gpg:                 aka &quot;Bob Friesenhahn &lt;bfriesen&#64;graphicsmagick.org&gt;&quot; [ultimate]
+gpg: Good signature from &quot;Bob Friesenhahn (GraphicsMagick) &lt;graphicsmagick.project&#64;gmail.com&gt;&quot; [ultimate]
 gpg:                 aka &quot;Bob Friesenhahn &lt;bobjfriesenhahn&#64;gmail.com&gt;&quot; [ultimate]
-gpg:                 aka &quot;[jpeg image of size 4917]&quot; [ultimate]</pre>
+gpg:                 aka &quot;[jpeg image of size 2435]&quot; [ultimate]</pre>
+<p>Notice the important text &quot;Good signature&quot;!</p>
 </section>
 <section id="using-a-sha-256-or-sha-1-checksum">
 <h2><a class="toc-backref" href="#toc-entry-11" role="doc-backlink">Using a SHA-256 or SHA-1 checksum</a></h2>
