@@ -4,6 +4,8 @@
         passing them to the Jasper API. Addresses SourceForge issue "#783
         Unchecked jp2:cblkwidth=0 aborts in WriteJP2Image".
 
+        * www/security.rst: Updated PGP key details. Still signs the same.
+
 2026-11-28  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
         * Makefile.am: Bootstrap autotools-based build with Automake 1.20.
