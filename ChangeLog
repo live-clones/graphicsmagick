@@ -1,5 +1,8 @@
 2026-12-01  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
+        * magick/attribute.c (SetImageAttribute): Use resource-limited
+        memory allocator for attribute value.
+
         * coders/pnm.c (ReadPNMImage): Protect against thousands of short
         comment lines. Addresses OSS-Fuzz 591764111
         "raphicsmagick:coder_PPM_fuzzer: Timeout in coder_PPM_fuzzer".
