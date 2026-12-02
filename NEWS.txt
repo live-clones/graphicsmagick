@@ -19,8 +19,8 @@ release and not attempt to patch older releases.
 .. contents::
   :local:
 
-1.3.50 (???? ??, 2026)
-========================
+1.3.50 (December 2, 2026)
+=========================
 
 Special Issues:
 

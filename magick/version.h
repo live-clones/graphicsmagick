@@ -35,9 +35,9 @@ extern "C" {
 */
 #define MagickPackageName "GraphicsMagick"
 #define MagickCopyright  "Copyright (C) 2002-2026 GraphicsMagick Group.\nAdditional copyrights and licenses apply to this software.\nSee http://www.GraphicsMagick.org/www/Copyright.html for details."
-#define MagickLibVersion  0x302702
+#define MagickLibVersion  0x302703
 #define MagickLibVersionText  "1.4"
-#define MagickLibVersionNumber 30,27,2
+#define MagickLibVersionNumber 30,27,3
 #define MagickChangeDate   "20261202"
 #define MagickReleaseDate  "snapshot-20261202"
 

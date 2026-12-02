@@ -1,5 +1,11 @@
 2026-12-02  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
+        * www/Changes.rst: Updates in preparation for the 1.3.50 release.
+
+        * www/index.rst: Updates in preparation for the 1.3.50 release.
+
+        * version.sh: Updates in preparation for the 1.3.50 release.
+
         * NEWS.txt: Update the news.
 
 2026-12-01  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
@@ -446,11 +452,11 @@
 
 2026-10-08  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
-        * version.sh: Updates in preparation for the 1.3.48 release.
+        * version.sh: Updates in preparation for the 1.3.49 release.
 
-        * www/index.rst: Updates in preparation for the 1.3.48 release.
+        * www/index.rst: Updates in preparation for the 1.3.49 release.
 
-        * www/Changes.rst: Updates in preparation for the 1.3.48 release.
+        * www/Changes.rst: Updates in preparation for the 1.3.49 release.
 
         * NEWS.txt: Update the news.
 
