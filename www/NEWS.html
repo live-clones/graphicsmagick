@@ -41,7 +41,7 @@
 <!-- -*- mode: rst -*- -->
 <!-- This text is in reStucturedText format, so it may look a bit odd. -->
 <!-- See http://docutils.sourceforge.net/rst.html for details. -->
-<p>This file was last updated to reflect changes up to November 23, 2026.</p>
+<p>This file was last updated to reflect changes up to December 2, 2026.</p>
 <p>Please note that this file records news for the associated development
 branch and that each development branch has its own NEWS file. See the
 ChangeLog file, and/or the Mercurial changesets, for full details.</p>
@@ -121,6 +121,11 @@ all targets.</p></li>
 <p>Security Fixes:</p>
 <ul class="simple">
 <li><p>Bzip blob reader: Quit after one error report on the stream.</p></li>
+<li><p>JP2: Perform validation of JP2 numeric arguments prior to passing
+them to the JasPer API. JasPer 4.2.5 asserts on some invalid
+arguments rather than returning an error.  The preliminary
+validation is much more robust than the value parsing in the JasPer
+code.</p></li>
 <li><p>MSL: MSL is no longer accessible via a &quot;MSL:&quot; prefix on input file
 names. Since MSL is capable of producing, reading, and writing
 arbitrary files (and is not a graphic file &quot;format&quot;), allowing any
@@ -133,15 +138,21 @@ allocation size.</p></li>
 prevent seemingly infinite looping.</p></li>
 <li><p>MVG: Place an artibrary limit on MVG &quot;macro&quot; expansion due to use of
 &quot;use&quot; and &quot;class&quot;.</p></li>
+<li><p>MVG: Another fix to avoid unlimited drawing recursion.</p></li>
 <li><p>PCL: Guard against arithmetic overflow while computing bytes per line.</p></li>
-<li><p>SVG: Quote stroke-dasharray argument to block MVG injection
-opportunity.</p></li>
+<li><p>PNM: Protect against thousands of short comment lines which cause
+the PNM reader to run for a very long time.</p></li>
+<li><p>SVG: Quote stroke-dasharray, textdx, textdy,
+svg_element_background_color fill, polygon/polyline vertices, and
+stop-color offset arguments to block MVG injection opportunity.</p></li>
 <li><p>SetImage()/SetImageEx(): Do not ignore error status from these
 functions since segmentation violations may occur if the resulting
 incomplete image is accessed.</p></li>
 </ul>
 <p>Bug fixes:</p>
 <ul class="simple">
+<li><p>JP2: Perform validation of JP2 arguments prior to passing them to
+the Jasper API.</p></li>
 <li><p>Wand: The MagickLevelImage() function is rewritten to use
 LevelImageChannel() with parameterized arguments.</p></li>
 <li><p>PerlMagick: Only use LevelImage() if a text string argument was

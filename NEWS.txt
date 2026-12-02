@@ -6,7 +6,7 @@
 GraphicsMagick News
 ===================
 
-This file was last updated to reflect changes up to November 23, 2026.
+This file was last updated to reflect changes up to December 2, 2026.
 
 Please note that this file records news for the associated development
 branch and that each development branch has its own NEWS file. See the
@@ -36,6 +36,12 @@ Security Fixes:
 
 * Bzip blob reader: Quit after one error report on the stream.
 
+* JP2: Perform validation of JP2 numeric arguments prior to passing
+  them to the JasPer API. JasPer 4.2.5 asserts on some invalid
+  arguments rather than returning an error.  The preliminary
+  validation is much more robust than the value parsing in the JasPer
+  code.
+
 * MSL: MSL is no longer accessible via a "MSL:" prefix on input file
   names. Since MSL is capable of producing, reading, and writing
   arbitrary files (and is not a graphic file "format"), allowing any
@@ -52,16 +58,25 @@ Security Fixes:
 * MVG: Place an artibrary limit on MVG "macro" expansion due to use of
   "use" and "class".
 
+* MVG: Another fix to avoid unlimited drawing recursion.
+
 * PCL: Guard against arithmetic overflow while computing bytes per line.
 
-* SVG: Quote stroke-dasharray argument to block MVG injection
-  opportunity.
+* PNM: Protect against thousands of short comment lines which cause
+  the PNM reader to run for a very long time.
+
+* SVG: Quote stroke-dasharray, textdx, textdy,
+  svg_element_background_color fill, polygon/polyline vertices, and
+  stop-color offset arguments to block MVG injection opportunity.
 
 * SetImage()/SetImageEx(): Do not ignore error status from these
   functions since segmentation violations may occur if the resulting
   incomplete image is accessed.
 
 Bug fixes:
+
+* JP2: Perform validation of JP2 arguments prior to passing them to
+  the Jasper API.
 
 * Wand: The MagickLevelImage() function is rewritten to use
   LevelImageChannel() with parameterized arguments.
