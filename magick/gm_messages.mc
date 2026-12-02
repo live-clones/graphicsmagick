@@ -725,6 +725,12 @@ WebP failed: invalid parameter
 .
 
 MessageId       = +1
+SymbolicName    = CoderErrorXMLParserFailure
+Language        = English
+XML parser failure
+.
+
+MessageId       = +1
 SymbolicName    = CoderErrorZipCompressionNotSupported
 Language        = English
 ZIP compression is not supported
@@ -1409,6 +1415,12 @@ default error
 .
 
 MessageId       = +1
+SymbolicName    = DrawWarningFuzzingBuildUnsafeForProduction
+Language        = English
+fuzzing build, unsafe for production
+.
+
+MessageId       = +1
 SymbolicName    = DrawWarningNotARelativeURL
 Language        = English
 Not a relative URL
@@ -1922,6 +1934,12 @@ MessageId       = +1
 SymbolicName    = OptionErrorInvalidSubimageSpecification
 Language        = English
 Invalid subimage specification
+.
+
+MessageId       = +1
+SymbolicName    = OptionErrorInvalidValue
+Language        = English
+Invalid argument value provided
 .
 
 MessageId       = +1
@@ -2645,6 +2663,12 @@ Pixel cache allocation failed
 .
 
 MessageId       = +1
+SymbolicName    = LimitErrorProfilesLimitExceeded
+Language        = English
+Attached profiles limit exceeded (see -limit Profiles)
+.
+
+MessageId       = +1
 SymbolicName    = LimitErrorReadLimitExceeded
 Language        = English
 Read limit exceeded (see -limit Read)
@@ -2993,9 +3017,21 @@ unable to scale image
 .
 
 MessageId       = +1
+SymbolicName    = LimitErrorUnableToSegmentImage
+Language        = English
+unable to segment image
+.
+
+MessageId       = +1
 SymbolicName    = LimitErrorUnableToSelectImage
 Language        = English
 unable to select image
+.
+
+MessageId       = +1
+SymbolicName    = LimitErrorUnableToSetImageBackgroundColor
+Language        = English
+unable to set image background color
 .
 
 MessageId       = +1
@@ -3086,12 +3122,6 @@ MessageId       = +1
 SymbolicName    = LimitFatalErrorUnableToAllocateDelegateInfo
 Language        = English
 unable to allocate delegate info
-.
-
-MessageId       = +1
-SymbolicName    = LimitFatalErrorUnableToAllocateDerivatives
-Language        = English
-unable to allocate derivates
 .
 
 MessageId       = +1

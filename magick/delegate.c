@@ -735,7 +735,9 @@ MagickExport unsigned int InvokeDelegate(ImageInfo *image_info,Image *image,
         MagickFreeMemory(magick);
         (void) strlcpy(decode_filename,image->filename,MaxTextExtent);
         MagickFormatString(clone_info->filename,sizeof(clone_info->filename),"%.1024s:",delegate_info->decode);
-        (void) SetImageInfo(clone_info,SETMAGICK_WRITE,exception);
+        if (SetImageInfo(clone_info,SETMAGICK_WRITE,exception) == MagickFail)
+          {
+          }
         (void) strlcpy(clone_info->filename,image_info->filename,
                        MaxTextExtent);
         for (p=image; p != (Image *) NULL; p=p->next)
@@ -1218,9 +1220,16 @@ MagickExport unsigned int ListDelegateInfo(FILE *file,ExceptionInfo *exception)
       /* Format output so that command spans multiple lines if
          necessary */
       {
+        int
+          new_screen_width;
+
         const char * const columns_env = getenv("COLUMNS");
         if (columns_env)
-          screen_width=MagickAtoI(columns_env)-1;
+          {
+            new_screen_width=MagickAtoI(columns_env)-1;
+            if ((new_screen_width > 63) && (new_screen_width < 2048))
+              screen_width=new_screen_width;
+          }
       }
       command_length=strlen(commands[0]);
       command_start_column=fprintf(file,"%8s%c=%c%s  ",p->decode ? p->decode : "",
@@ -1235,6 +1244,10 @@ MagickExport unsigned int ListDelegateInfo(FILE *file,ExceptionInfo *exception)
               char
                 *e;
 
+#if defined(__clang_analyzer__) && (__clang_major__ >= 18)
+                  /* https://github.com/llvm/llvm-project/issues/167887 */
+                  [[clang::suppress]]
+#endif /* if defined(__clang_analyzer__) */
               for(e=s+strip_length; (*e != ' ') && (e > s) ; e--);
               strip_length=e-s;
             }

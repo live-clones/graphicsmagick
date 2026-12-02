@@ -11,6 +11,27 @@
 #ifndef _MAGICK_STUDIO_H
 #define _MAGICK_STUDIO_H
 
+/*
+  Work around OpenMP implementation bugs noticed in the Open64 5.0 compiler
+  These workarounds will be removed once the bugs have been fixed in a release.
+  Open64 5.0 provides these definitions:
+  __OPENCC__ 5        -- OpenCC major version
+  __OPENCC_MINOR__ 0  -- OpenCC minor version
+  __OPEN64__ "5.0"    -- OpenCC stringified version
+*/
+#if defined(__OPENCC__)
+#  undef USE_STATIC_SCHEDULING_ONLY
+#  define USE_STATIC_SCHEDULING_ONLY 1
+#endif
+
+/*
+  OpenMP support requires version 2.0 (March 2002) or later.
+*/
+#if defined(_OPENMP) && ((_OPENMP >= 200203) || defined(__OPENCC__))
+#  include <omp.h>
+#  define HAVE_OPENMP 1
+#endif
+
 #if defined(__cplusplus) || defined(c_plusplus)
 extern "C" {
 #  define register
@@ -236,26 +257,6 @@ extern "C" {
 # include <sys/poll.h>
 #endif
 
-/*
-  Work around OpenMP implementation bugs noticed in the Open64 5.0 compiler
-  These workarounds will be removed once the bugs have been fixed in a release.
-  Open64 5.0 provides these definitions:
-  __OPENCC__ 5        -- OpenCC major version
-  __OPENCC_MINOR__ 0  -- OpenCC minor version
-  __OPEN64__ "5.0"    -- OpenCC stringified version
-*/
-#if defined(__OPENCC__)
-#  undef USE_STATIC_SCHEDULING_ONLY
-#  define USE_STATIC_SCHEDULING_ONLY 1
-#endif
-
-/*
-  OpenMP support requires version 2.0 (March 2002) or later.
-*/
-#if defined(_OPENMP) && ((_OPENMP >= 200203) || defined(__OPENCC__))
-#  include <omp.h>
-#  define HAVE_OPENMP 1
-#endif
 
 #undef index
 #undef pipe
@@ -474,7 +475,7 @@ extern size_t strlcpy(char *dst, const char *src, size_t dstsize);
 #if defined(HasLTDL)
 #  define SupportMagickModules
 #elif !defined(__MINGW32__) && !defined(__MINGW64__)
-#  if defined(MSWINDOWS) && defined(_DLL)
+#  if defined(MSWINDOWS) && defined(_DLL) && defined(_VISUALC_)
 #    define SupportMagickModules
 #  endif
 #endif

@@ -82,6 +82,7 @@
 #include "magick/utility.h"
 #include "magick/version.h"
 #include "magick/xwindow.h"
+#include "magick/msl-private.h"
 
 /*
   Typedef declarations.
@@ -164,7 +165,9 @@ static void
   BenchmarkUsage(void),
   CompositeUsage(void),
   CompareUsage(void),
+#if defined(HasXML)
   ConjureUsage(void),
+#endif /* HasXML */
   ConvertUsage(void),
 #if defined(HasX11)
   DisplayUsage(void),
@@ -214,8 +217,10 @@ static const struct
      CompareImageCommand, CompareUsage, 0, SingleMode | BatchMode },
    { "composite", "composite images together",
      CompositeImageCommand, CompositeUsage, 0, SingleMode | BatchMode },
+#if defined(HasXML)
    { "conjure", "execute a Magick Scripting Language (MSL) XML script",
      ConjureImageCommand, ConjureUsage, 0, SingleMode | BatchMode },
+#endif /* HaxXML */
    { "convert", "convert an image or sequence of images",
      ConvertImageCommand, ConvertUsage, 0, SingleMode | BatchMode },
 #if defined(HasX11)
@@ -2420,7 +2425,9 @@ CompareImageCommand(ImageInfo *image_info,
   filename=(char *) NULL;
   compare_image=NewImageList();
   (void) strlcpy(image_info->filename,argv[argc-1],MaxTextExtent);
-  (void) SetImageInfo(image_info,SETMAGICK_WRITE,exception);
+  if (SetImageInfo(image_info,SETMAGICK_WRITE,exception) == MagickFail)
+    {
+    }
 
   status=MagickPass;
   /*
@@ -3135,7 +3142,7 @@ static MagickPassFail CompositeImageList(ImageInfo *image_info,Image **image,
           assert(mask_image->signature == MagickSignature);
           status&=SetImageType(composite_image,TrueColorMatteType);
           if (!composite_image->matte)
-            SetImageOpacity(composite_image,OpaqueOpacity);
+            status&=SetImageOpacity(composite_image,OpaqueOpacity);
           status&=CompositeImage(composite_image,CopyOpacityCompositeOp,
                                  mask_image,0,0);
           if (status == MagickFail)
@@ -3150,7 +3157,7 @@ static MagickPassFail CompositeImageList(ImageInfo *image_info,Image **image,
             Create mattes for dissolve.
           */
           if (!composite_image->matte)
-            SetImageOpacity(composite_image,OpaqueOpacity);
+            status&=SetImageOpacity(composite_image,OpaqueOpacity);
           for (y=0; y < (long) composite_image->rows; y++)
             {
               q=GetImagePixels(composite_image,0,y,composite_image->columns,1);
@@ -3165,6 +3172,8 @@ static MagickPassFail CompositeImageList(ImageInfo *image_info,Image **image,
               if (!SyncImagePixels(composite_image))
                 break;
             }
+          if (status == MagickFail)
+            GetImageException(composite_image,exception);
         }
       if (option_info->compose == DisplaceCompositeOp)
         (void) CloneString(&composite_image->geometry,
@@ -3339,7 +3348,9 @@ MagickExport MagickPassFail CompositeImageCommand(ImageInfo *image_info,
   option_info.geometry=(char *) NULL;
   image=NewImageList();
   (void) strlcpy(image_info->filename,argv[argc-1],MaxTextExtent);
-  (void) SetImageInfo(image_info,SETMAGICK_WRITE,exception);
+  if (SetImageInfo(image_info,SETMAGICK_WRITE,exception) == MagickFail)
+    {
+    }
   mask_image=NewImageList();
   option_info.stegano=0;
   option_info.stereo=MagickFalse;
@@ -4528,7 +4539,9 @@ MagickExport MagickPassFail ConvertImageCommand(ImageInfo *image_info,
   image=NewImageList();
   image_list=(Image *) NULL;
   (void) strlcpy(image_info->filename,argv[argc-1],MaxTextExtent);
-  (void) SetImageInfo(image_info,SETMAGICK_WRITE,exception);
+  if (SetImageInfo(image_info,SETMAGICK_WRITE,exception) == MagickFail)
+    {
+    }
   ping=MagickFalse;
   option=(char *) NULL;
   status=MagickPass;
@@ -6439,7 +6452,9 @@ static void ConvertUsage(void)
   (void) puts("  -frame geometry      surround image with an ornamental border");
   (void) puts("  -fuzz distance       colors within this distance are considered equal");
   (void) puts("  -gamma value         level of gamma correction");
-  (void) puts("  -gaussian geometry   gaussian blur an image");
+  (void) puts("  -gaussian geometry");
+  (void) puts("  -gaussian-blur geometry");
+  (void) puts("                       gaussian blur an image");
   (void) puts("  -geometry geometry   preferred size or location of the image");
   (void) puts("  -green-primary point chomaticity green primary point");
   (void) puts("  -gravity type        horizontal and vertical text/object placement");
@@ -6573,6 +6588,7 @@ static void ConvertUsage(void)
 %      void ConjureUsage()
 %
 */
+#if defined(HasXML)
 static void ConjureUsage(void)
 {
   PrintUsageHeader();
@@ -6698,12 +6714,37 @@ MagickExport MagickPassFail ConjureImageCommand(ImageInfo *image_info,
     /*
       Interpret MSL script.
     */
-    (void) SetImageAttribute(image_info->attributes,"filename",(char *) NULL);
-    status&=SetImageAttribute(image_info->attributes,"filename",argv[i]);
-    if (status == MagickFail)
-      MagickFatalError(ImageFatalError,UnableToPersistKey,argv[i]);
-    MagickFormatString(image_info->filename,sizeof(image_info->filename),"msl:%.1024s",argv[i]);
+    {
+      char filename[MaxTextExtent];
+      size_t offset = 0;
+
+      (void) SetImageAttribute(image_info->attributes,"filename",(char *) NULL);
+      if (LocaleNCompare("msl:",argv[i],4) == 0)
+        offset=4;
+      (void) strlcpy(filename,argv[i]+offset,sizeof(filename));
+      status&=SetImageAttribute(image_info->attributes,"filename",filename);
+      if (status == MagickFail)
+        MagickFatalError(ImageFatalError,UnableToPersistKey,filename);
+      /* (void) strlcpy(image_info->filename,"msl:",sizeof(image_info->filename)); */
+      (void) strlcat(image_info->filename,filename,sizeof(image_info->filename));
+    }
+
+#if 1
+    image=(Image *) NULL;
+    status=ProcessMSLScript(image_info,&image,exception);
+    if ((status == MagickFail) && (image != (Image *) NULL))
+    {
+      DestroyImageList(image);
+      image=(Image *) NULL;
+    }
+
+  if (status == MagickFail)
+    (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                          "ProcessMSLScript() returned MagickFail!");
+  image=GetFirstImageInList(image);
+#else
     image=ReadImage(image_info,exception);
+#endif
     if (exception->severity > UndefinedException)
       {
         CatchException(exception);
@@ -6718,6 +6759,7 @@ MagickExport MagickPassFail ConjureImageCommand(ImageInfo *image_info,
   LiberateArgumentList(argc,argv);
   return(status);
 }
+#endif /* #if defined(HasXML) */
 
 /*
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -7115,7 +7157,9 @@ MagickExport MagickPassFail DisplayImageCommand(ImageInfo *image_info,
                 */
                 (void) strlcpy(image->filename,resource_info.write_filename,
                   MaxTextExtent);
-                (void) SetImageInfo(image_info,SETMAGICK_WRITE,&image->exception);
+                if (SetImageInfo(image_info,SETMAGICK_WRITE,&image->exception) == MagickFail)
+                  {
+                  }
                 status&=WriteImage(image_info,image);
                 (void) CatchImageException(image);
               }
@@ -12885,7 +12929,9 @@ MagickExport MagickPassFail MogrifyImageCommand(ImageInfo *image_info,
                 (void) CloneString(&format,argv[i]);
                 (void) strlcpy(image_info->filename,format,MaxTextExtent);
                 (void) strlcat(image_info->filename,":",sizeof(image_info->filename));
-                (void) SetImageInfo(image_info,SETMAGICK_WRITE,exception);
+                if (SetImageInfo(image_info,SETMAGICK_WRITE,exception) == MagickFail)
+                  {
+                  }
                 if (*image_info->magick == '\0')
                   ThrowMogrifyException(OptionError,UnrecognizedImageFormat,format);
               }
@@ -14128,7 +14174,9 @@ static void MogrifyUsage(void)
   (void) puts("  -frame geometry      surround image with an ornamental border");
   (void) puts("  -fuzz distance       colors within this distance are considered equal");
   (void) puts("  -gamma value         level of gamma correction");
-  (void) puts("  -gaussian geometry   gaussian blur an image");
+  (void) puts("  -gaussian geometry");
+  (void) puts("  -gaussian-blur geometry");
+  (void) puts("                       gaussian blur an image");
   (void) puts("  -geometry geometry   preferred size or location of the image");
   (void) puts("  -gravity type        horizontal and vertical text/object placement");
   (void) puts("  -green-primary point chomaticity green primary point");
@@ -14368,7 +14416,9 @@ MagickExport MagickPassFail MontageImageCommand(ImageInfo *image_info,
       (char *) NULL);
 
   (void) strlcpy(image_info->filename,argv[argc-1],MaxTextExtent);
-  (void) SetImageInfo(image_info,SETMAGICK_WRITE,exception);
+  if (SetImageInfo(image_info,SETMAGICK_WRITE,exception) == MagickFail)
+    {
+    }
   montage_info=CloneMontageInfo(image_info,(MontageInfo *) NULL);
   GetQuantizeInfo(&quantize_info);
   quantize_info.number_colors=0;
@@ -17766,7 +17816,9 @@ static MagickPassFail GMCommandSingle(int argc,char **argv)
         "animate",
         "compare",
         "composite",
+#if defined(HasXML)
         "conjure",
+#endif /* HasXML */
         "convert",
         "display",
         "identify",

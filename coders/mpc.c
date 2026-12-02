@@ -47,6 +47,7 @@
 #include "magick/monitor.h"
 #include "magick/pixel_cache.h"
 #include "magick/profile.h"
+#include "magick/resource.h"
 #include "magick/utility.h"
 #include "magick/static.h"
 
@@ -677,8 +678,9 @@ static Image *ReadMPCImage(const ImageInfo *image_info,ExceptionInfo *exception)
                     ProfileInfo
                       *new_profiles;
 
+                    if (AcquireMagickResource(ProfilesResource,(size_t)number_of_profiles+1) == MagickFail)
+                      ThrowReaderException(ResourceLimitError,ProfilesLimitExceeded,image);
                     i=number_of_profiles;
-
                     new_profiles=MagickReallocateResourceLimitedArray(ProfileInfo *,profiles,
                         (size_t)number_of_profiles+1,sizeof(ProfileInfo));
                     if (new_profiles == (ProfileInfo *) NULL)
@@ -971,7 +973,7 @@ static Image *ReadMPCImage(const ImageInfo *image_info,ExceptionInfo *exception)
       if (image->scene >= (image_info->subimage+image_info->subrange-1))
         break;
 
-    if (CheckImagePixelLimits(image, exception) != MagickPass)
+    if (CheckImagePixelLimits(image, exception) == MagickFail)
       ThrowMPCReaderException(ResourceLimitError,ImagePixelLimitExceeded,image);
 
     /*

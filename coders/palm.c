@@ -1096,7 +1096,7 @@ static Image *ReadPALMImage(const ImageInfo *image_info,
       return(image);
     }
 
-  if (CheckImagePixelLimits(image, exception) != MagickPass)
+  if (CheckImagePixelLimits(image, exception) == MagickFail)
     ThrowPALMReaderException(ResourceLimitError,ImagePixelLimitExceeded,image);
 
   alloc_size = Max(palm_header.bytes_per_row,MagickArraySize(2,image->columns));
@@ -1125,7 +1125,7 @@ static Image *ReadPALMImage(const ImageInfo *image_info,
 
           if (palm_header.compression_type == PALM_COMPRESSION_RLE)
             {
-              for (i = 0; i < palm_header.bytes_per_row; )
+              for (i = 0; i < (unsigned int) palm_header.bytes_per_row; )
                 {
                   if ((count = ReadBlobByte(image)) == EOF)
                     break;
@@ -1141,7 +1141,7 @@ static Image *ReadPALMImage(const ImageInfo *image_info,
           else
             if (palm_header.compression_type == PALM_COMPRESSION_SCANLINE)
               {
-                for (i = 0; i < (long) palm_header.bytes_per_row; i += 8)
+                for (i = 0; i < (unsigned int) palm_header.bytes_per_row; i += 8)
                   {
                     if ((count = ReadBlobByte(image)) == EOF)
                       break;
@@ -1416,7 +1416,7 @@ CreatePALMMapImage(const unsigned int depth)
       break;
     } while(1);
 
-  if ((status != MagickPass) && (map_image != (Image *) NULL))
+  if ((status == MagickFail) && (map_image != (Image *) NULL))
       {
         DestroyImage(map_image);
         map_image = (Image *) NULL;
@@ -1540,7 +1540,7 @@ OptimizePALMImage(const ImageInfo *image_info,
           map_image=(Image *) NULL;
         }
 
-      if ((status != MagickPass) && (palm_image != (Image *) NULL))
+      if ((status == MagickFail) && (palm_image != (Image *) NULL))
         {
           DestroyImage(palm_image);
           palm_image = (Image *) NULL;

@@ -31,7 +31,7 @@ GraphicsMagick Image Processing System
     :alt: packaging status
 
 ===========================  =========================================================
-Current Release              1.3.49 (Released October 8, 2026 |packaging|) `download release`__
+Current Release              1.3.50 (Released December 2, 2026 |packaging|) `download release`__
 Development Snapshots        (Updated frequently) `download development snapshots`__
 Mercurial Repository         (Updated frequently) `visit Mercurial repository`__
 ===========================  =========================================================
@@ -117,7 +117,7 @@ other popular software:
     documentation (ImageMagick does not).
 
   * GM is more efficient than ImageMagick so it gets the job done
-    faster using fewer resources.
+    faster using fewer resources. See some `benchmarks`_.
 
   * GM is much smaller and lighter than ImageMagick (3-5X smaller
     installation footprint).
@@ -134,7 +134,7 @@ other popular software:
 
   * GM participates in Google's `oss-fuzz`_ project since 2018 (see `oss-fuzz open issues`_).
 
-  * GM's Google `oss-fuzz`_ historical metrics are much better (e.g. 9/925 vs 62/2597 open).
+  * GM's Google `oss-fuzz`_ historical metrics are much better (e.g. 9/923 vs 56/2334 open).
 
   * GM `valgrind`_'s 100% clean (memcheck and helgrind).
 
@@ -142,11 +142,11 @@ other popular software:
 
   * GM passes undefined behavior testing using `UBSan`_.
 
-  * GM has 0.00 (zero) defects per 1000 lines of code (381,050 total
+  * GM has 0.00 (zero) defects per 1000 lines of code (377,321 total
     lines of code analyzed) according to `Coverity Analysis Metrics`_
-    on September 30, 2026.
+    on October 25, 2026.
 
-  * GM has zero issues detected by Clang 15 scan-build.
+  * GM has zero issues detected by Clang 21 scan-build.
 
   * GM comes with a comprehensive `manual page`_.
 

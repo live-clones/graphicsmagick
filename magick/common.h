@@ -158,9 +158,10 @@ extern "C" {
 #    endif
 #    if ((MAGICK_HAS_ATTRIBUTE(__nonnull__)) || \
          (((__GNUC__) >= 3) || ((__GNUC__ == 3) && (__GNUC_MINOR__ >= 3))))  /* 3.3+ */
-  /* Supports argument syntax like MAGICK_ATTRIBUTE((nonnull (1, 2))) but
-     don't know how to support non-GCC fallback. */
-#      define MAGICK_FUNC_NONNULL MAGICK_ATTRIBUTE((__nonnull__))
+  /* If empty argument list, declare all of the pointer arguments of a
+     function to be non-null. If non-empty delare a list of discrete (by
+     numeric index) pointer arguments to a function to be non-null */
+#      define MAGICK_FUNC_NONNULL(...) MAGICK_ATTRIBUTE((__nonnull__(__VA_ARGS__)))
 #    endif
 #    if ((MAGICK_HAS_ATTRIBUTE(__noreturn__)) || \
          (((__GNUC__) > 3) || ((__GNUC__ == 2) && (__GNUC_MINOR__ >= 5)))) /* 2.5+ */
@@ -268,6 +269,9 @@ extern "C" {
          (((__GNUC__) > 4) || ((__GNUC__ == 4) && (__GNUC_MINOR__ >= 7))))  /* 4.7+ */
 #      define MAGICK_ASSUME_ALIGNED_OFFSET(exp,align,offset) __builtin_assume_aligned(exp,align,offset)
 #    endif
+#    if (MAGICK_HAS_ATTRIBUTE(flag_enum)) /* https://clang.llvm.org/docs/AttributeReference.html#flag-enum */
+#      define MAGICK_FLAG_ENUM MAGICK_ATTRIBUTE((__flag_enum__))
+#    endif
 #  endif
 #endif
 #if !defined(MAGICK_FUNC_DEPRECATED)
@@ -283,7 +287,7 @@ extern "C" {
 #  define MAGICK_FUNC_MALLOC_2ARG(deallocator,ptrindex) /*nothing*/
 #endif
 #if !defined (MAGICK_FUNC_NONNULL)
-#  define MAGICK_FUNC_NONNULL /*nothing*/
+#  define MAGICK_FUNC_NONNULL(...) /*nothing*/
 #endif
 #if !defined (MAGICK_FUNC_NORETURN)
 #  define MAGICK_FUNC_NORETURN /*nothing*/
@@ -332,6 +336,9 @@ extern "C" {
 #endif
 #if !defined(MAGICK_ASSUME_ALIGNED_OFFSET)
 #  define MAGICK_ASSUME_ALIGNED_OFFSET(exp,align,offset) (exp)
+#endif
+#if !defined(MAGICK_FLAG_ENUM)
+#  define MAGICK_FLAG_ENUM /*nothing*/
 #endif
 
   /*

@@ -1014,23 +1014,25 @@ feature causes random compilation and test-suite failures. To disable
 #. Click ``Smart App Control settings``.
 #. Select ``Off``.
 
-MSYS2 installs multiple build environments.  The original build
-environment based on the classic msvcrt.dll (works for Windows 7/8 and
-usually later) is called "MSYS2 MINGW64", and the modern build
-environment based on ucrtbase.dll (works for Windows 10/11) is called
-"MSYS2 UCRT64".  There are also build environments based on the Clang
-compiler ("MSYS2 CLANG64"), and targetting the ARM64 CPU ("MSYS2
-CLANGARM64").
+MSYS2 installs multiple build environments which are selected via
+icons on the Windows Start menu. The modern build environment based on
+ucrtbase.dll (works for Windows 10/11) is called "MSYS2 UCRT64" (shell
+prompt "UCRT64") whereas the original build environment based on the
+classic msvcrt.dll (works for Windows 7/8 and usually later) is called
+"MSYS2 MINGW64" (shell prompt "MINGW64".  There are also build
+environments based on the Clang compiler called "MSYS2 CLANG64" (shell
+prompt "CLANG64"), and a cross-compiler targetting the ARM64 CPU
+called "MSYS2 CLANGARM64" (shell prompt "CLANGARM64").
 
-If support for older Windows is not needed, then targetting UCRT64
-will result in more performant, more reliable, and more capable
-software since ucrtbase.dll supports more/updated interfaces such as
-C'99 and does not require the "shim" wrapper layer that msvcrt.dll
-does.
+If support for older/obsolete Windows is not needed, then targetting
+UCRT64 (rather than MINGW64) will result in more performant, more
+reliable, and more capable software since ucrtbase.dll supports
+more/updated interfaces such as C'99 and does not require the "shim"
+wrapper layer that msvcrt.dll does.
 
-Packages targetting MINGW64 use an architecture specification of
-"mingw-w64-x86_64" in package names whereas packages targetting UCRT64
-use "mingw-w64-ucrt-x86_64".
+Packages targetting the deprecated MINGW64 use an architecture
+specification of "mingw-w64-x86_64" in package names whereas packages
+targetting modern UCRT64 use "mingw-w64-ucrt-x86_64".
 
 If you have not yet updated MSYS2 after the initial install, or have
 not updated for several months, then enter the MSYS2 shell, and update
@@ -1040,47 +1042,115 @@ to ensure that all packages are up to date.
 
 Use 'pacman -S' to install packages.
 
-These packages are needed for a complete 64-bit w64-ucrt x86_64 build:
+These packages are needed for a complete 64-bit w64-ucrt-x86_64 build::
 
-base-devel mingw-w64-ucrt-autotools mingw-w64-ucrt-gcc
-mingw-w64-ucrt-toolchain mingw-w64-ucrt-bzip2
-mingw-w64-ucrt-freetype mingw-w64-ucrt-ghostscript
-mingw-w64-ucrt-jasper mingw-w64-ucrt-jbigkit
-mingw-w64-ucrt-lcms2 mingw-w64-ucrt-libheif
-mingw-w64-ucrt-libjpeg-turbo mingw-w64-ucrt-libjxl
-mingw-w64-ucrt-libpng mingw-w64-ucrt-libtiff
-mingw-w64-ucrt-libtool mingw-w64-ucrt-libwebp
-mingw-w64-ucrt-libwmf mingw-w64-ucrt-libxml2
-mingw-w64-ucrt-libzip mingw-w64-ucrt-zlib
+  base-devel
+  mingw-w64-ucrt-x86_64-bzip2
+  mingw-w64-ucrt-x86_64-freetype
+  mingw-w64-ucrt-x86_64-ghostscript
+  mingw-w64-ucrt-x86_64-jasper
+  mingw-w64-ucrt-x86_64-jbigkit
+  mingw-w64-ucrt-x86_64-lcms2
+  mingw-w64-ucrt-x86_64-libheif
+  mingw-w64-ucrt-x86_64-libjpeg-turbo
+  mingw-w64-ucrt-x86_64-libjxl
+  mingw-w64-ucrt-x86_64-libltdl
+  mingw-w64-ucrt-x86_64-libpng
+  mingw-w64-ucrt-x86_64-libtiff
+  mingw-w64-ucrt-x86_64-libtool
+  mingw-w64-ucrt-x86_64-libwebp
+  mingw-w64-ucrt-x86_64-libwmf
+  mingw-w64-ucrt-x86_64-libxml2
+  mingw-w64-ucrt-x86_64-libzip
+  mingw-w64-ucrt-x86_64-zlib
+  mingw-w64-x86_64-autotools
+  mingw-w64-x86_64-gcc
 
-These packages are needed for a complete 64-bit mingw-w64 x86_64 build:
+These packages are needed for a complete 64-bit mingw-w64-x86_64
+build::
 
-base-devel mingw-w64-x86_64-autotools mingw-w64-x86_64-gcc
-mingw-w64-x86_64-toolchain mingw-w64-x86_64-bzip2
-mingw-w64-x86_64-freetype mingw-w64-x86_64-ghostscript
-mingw-w64-x86_64-jasper mingw-w64-x86_64-jbigkit
-mingw-w64-x86_64-lcms2 mingw-w64-x86_64-libheif
-mingw-w64-x86_64-libjpeg-turbo mingw-w64-x86_64-libjxl
-mingw-w64-x86_64-libpng mingw-w64-x86_64-libtiff
-mingw-w64-x86_64-libtool mingw-w64-x86_64-libwebp
-mingw-w64-x86_64-libwmf mingw-w64-x86_64-libxml2
-mingw-w64-x86_64-libzip mingw-w64-x86_64-zlib
+  base-devel
+  mingw-w64-x86_64-autotools
+  mingw-w64-x86_64-bzip2
+  mingw-w64-x86_64-freetype
+  mingw-w64-x86_64-gcc
+  mingw-w64-x86_64-ghostscript
+  mingw-w64-x86_64-jasper
+  mingw-w64-x86_64-jbigkit
+  mingw-w64-x86_64-lcms2
+  mingw-w64-x86_64-libheif
+  mingw-w64-x86_64-libjpeg-turbo
+  mingw-w64-x86_64-libjxl
+  mingw-w64-x86_64-libltdl
+  mingw-w64-x86_64-libpng
+  mingw-w64-x86_64-libtiff
+  mingw-w64-x86_64-libtool
+  mingw-w64-x86_64-libwebp
+  mingw-w64-x86_64-libwmf
+  mingw-w64-x86_64-libxml2
+  mingw-w64-x86_64-libzip
+  mingw-w64-x86_64-zlib
 
-And/or use the following to add support for a 32-bit mingw-w64 i686 build:
+MSYS2 also provides a mingw-w64-clang-x86_64 environment (using the
+clang compiler), which needs these packages to build. GraphicsMagick
+is currently only prepared to static build the C code with it given
+that it requires DLL import/export statements and wrong include paths
+are produced for C++. ::
 
-base-devel mingw-w64-i686-toolchain mingw-w64-i686-bzip2
-mingw-w64-i686-freetype mingw-w64-i686-ghostscript
-mingw-w64-i686-jasper mingw-w64-i686-jbigkit mingw-w64-i686-lcms2
-mingw-w64-i686-libheif mingw-w64-i686-libjpeg-turbo
-mingw-w64-i686-libjxl mingw-w64-i686-libpng mingw-w64-i686-libtiff
-mingw-w64-i686-libtool mingw-w64-i686-libwebp mingw-w64-i686-libwmf
-mingw-w64-i686-libxml2 mingw-w64-i686-libzip mingw-w64-i686-zlib
+  base-devel
+  mingw-w64-clang-x86_64-autotools
+  mingw-w64-clang-x86_64-bzip2
+  mingw-w64-clang-x86_64-freetype
+  mingw-w64-clang-x86_64-gcc
+  mingw-w64-clang-x86_64-ghostscript
+  mingw-w64-clang-x86_64-jasper
+  mingw-w64-clang-x86_64-jbigkit
+  mingw-w64-clang-x86_64-lcms2
+  mingw-w64-clang-x86_64-libc++
+  mingw-w64-clang-x86_64-libheif
+  mingw-w64-clang-x86_64-libjpeg-turbo
+  mingw-w64-clang-x86_64-libjxl
+  mingw-w64-clang-x86_64-libltdl
+  mingw-w64-clang-x86_64-libpng
+  mingw-w64-clang-x86_64-libtiff
+  mingw-w64-clang-x86_64-libtool
+  mingw-w64-clang-x86_64-libwebp
+  mingw-w64-clang-x86_64-libwmf
+  mingw-w64-clang-x86_64-libxml2
+  mingw-w64-clang-x86_64-libzip
+  mingw-w64-clang-x86_64-zlib
 
+MSYS has terminated package installation/support for 32-bit
+mingw-w64-i686 builds, but if you have old/existing packages and
+run-time available, these are what were needed::
+
+  base-devel
+  mingw-w64-i68-libltdl
+  mingw-w64-i686-bzip2
+  mingw-w64-i686-freetype
+  mingw-w64-i686-ghostscript
+  mingw-w64-i686-jasper
+  mingw-w64-i686-jbigkit
+  mingw-w64-i686-lcms2
+  mingw-w64-i686-libheif
+  mingw-w64-i686-libjpeg-turbo
+  mingw-w64-i686-libjxl
+  mingw-w64-i686-libpng
+  mingw-w64-i686-libtiff
+  mingw-w64-i686-libtool
+  mingw-w64-i686-libwebp
+  mingw-w64-i686-libwmf
+  mingw-w64-i686-libxml2
+  mingw-w64-i686-libzip
+  mingw-w64-i686-toolchain
+  mingw-w64-i686-zlib
 
 If you would like to install Mercurial in order to access the
-GraphicsMagick source repository, then install 'mercurial'. If you
-would like to use Clang for development, then install
-'mingw-w64-clang-x86_64-toolchain.'
+GraphicsMagick source repository, then install 'mercurial'.
+
+Take care to open the correct MSYS target from the Windows Start menu,
+and verify that the prompt is what you expect.  It is very easy to
+open the wrong window!
 
 Note that the default installation prefix is MSYS's notion of
 ``/usr/local`` which installs the package into a MSYS directory. To

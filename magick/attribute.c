@@ -124,7 +124,7 @@ CloneImageAttributes(Image* clone_image,
       cloned_attribute->key=AcquireString(attribute->key);
       cloned_attribute->length=attribute->length;
       cloned_attribute->value=
-        MagickAllocateMemory(char *,cloned_attribute->length+1);
+        MagickAllocateResourceLimitedMemory(char *,cloned_attribute->length+1);
       cloned_attribute->previous=(ImageAttribute *) NULL;
       cloned_attribute->next=(ImageAttribute *) NULL;
       if ((cloned_attribute->value == (char *) NULL) ||
@@ -187,7 +187,7 @@ DestroyImageAttribute(ImageAttribute *attribute)
 {
   if (attribute == (ImageAttribute *) NULL)
     return;
-  MagickFreeMemory(attribute->value);
+  MagickFreeResourceLimitedMemory(char *,attribute->value);
   MagickFreeMemory(attribute->key);
   (void) memset(attribute,0xbf,sizeof(ImageAttribute));
   MagickFreeMemory(attribute);
@@ -2833,7 +2833,7 @@ GetImageAttribute(const Image *image,const char *key)
         Create an attribute named "IPTC:*" with all matching
         key=values and return it.
       */
-      if (GenerateIPTCAttribute((Image *) image,key) == MagickPass)
+      if (GenerateIPTCAttribute((Image *) image,key) != MagickFail)
         return(GetImageAttribute(image,key));
     }
   else if (LocaleNCompare("8BIM:",key,5) == 0)
@@ -2842,7 +2842,7 @@ GetImageAttribute(const Image *image,const char *key)
         Create an attribute named "8BIM:*" with all matching
         key=values and return it.
       */
-      if (Generate8BIMAttribute((Image *) image,key) == MagickPass)
+      if (Generate8BIMAttribute((Image *) image,key) != MagickFail)
         return(GetImageAttribute(image,key));
     }
   else if (LocaleNCompare("EXIF:",key,5) == 0)
@@ -2851,7 +2851,7 @@ GetImageAttribute(const Image *image,const char *key)
         Create an attribute named "EXIF:*" with all matching
         key=values and return it.
       */
-      if (GenerateEXIFAttribute((Image *) image,key) == MagickPass)
+      if (GenerateEXIFAttribute((Image *) image,key) != MagickFail)
         return(GetImageAttribute(image,key));
     }
   else if ((key_length >=2) && (key[key_length-1] == '*'))
@@ -2860,7 +2860,7 @@ GetImageAttribute(const Image *image,const char *key)
         Create an attribute named "foo:*" with all matching
         key=values and return it.
       */
-      if (GenerateWildcardAttribute((Image *) image,key) == MagickPass)
+      if (GenerateWildcardAttribute((Image *) image,key) != MagickFail)
         return(GetImageAttribute(image,key));
     }
   else if ((key_length ==1) && (key[0] == '*'))
@@ -2869,7 +2869,7 @@ GetImageAttribute(const Image *image,const char *key)
         Create an attribute named "*" with all key=values and return
         it.
       */
-      if (GenerateWildcardAttribute((Image *) image,key) == MagickPass)
+      if (GenerateWildcardAttribute((Image *) image,key) != MagickFail)
         return(GetImageAttribute(image,key));
     }
   return(p);
@@ -3613,7 +3613,7 @@ SetImageAttribute(Image *image,const char *key,const char *value)
     return(MagickFail);
   attribute->key=AllocateString(key);
   attribute->length=strlen(value);
-  attribute->value=MagickAllocateMemory(char *,attribute->length+1);
+  attribute->value=MagickAllocateResourceLimitedMemory(char *,attribute->length+1);
   if (attribute->value != (char *) NULL)
     (void) strlcpy(attribute->value,value,attribute->length+1);
   if ((attribute->value == (char *) NULL) ||
@@ -3634,10 +3634,6 @@ SetImageAttribute(Image *image,const char *key,const char *value)
     {
       if (LocaleCompare(attribute->key,p->key) == 0)
         {
-          size_t
-            min_l,
-            realloc_l;
-
           if (LocaleCompare(attribute->key,"EXIF:Orientation") == 0)
             {
               int
@@ -3650,7 +3646,7 @@ SetImageAttribute(Image *image,const char *key,const char *value)
                 is valid. Don't append new value to existing value,
                 replace it instead.
               */
-              if ((MagickAtoIChk(value, &orientation) == MagickPass) &&
+              if ((MagickAtoIChk(value, &orientation) != MagickFail) &&
                   (orientation > 0 || orientation <= (int)LeftBottomOrientation))
                 {
                   SetEXIFOrientation(image, orientation);
@@ -3658,7 +3654,7 @@ SetImageAttribute(Image *image,const char *key,const char *value)
               /* Assign changed value to attribute in list */
               if (LocaleCompare(p->value, attribute->value) != 0)
                 {
-                  MagickFreeMemory(p->value);
+                  MagickFreeResourceLimitedMemory(char *,p->value);
                   p->value=attribute->value;
                   attribute->value = (char *) NULL;
                 }
@@ -3668,15 +3664,23 @@ SetImageAttribute(Image *image,const char *key,const char *value)
           else
             {
               /*
-                Extend existing text string.
+                Extend existing text string. Failure is hard error.
               */
-              min_l=p->length+attribute->length+1;
-              for (realloc_l=2; realloc_l <= min_l; realloc_l *= 2)
-                { /* nada */};
-              MagickReallocMemory(char *,p->value,realloc_l);
+              size_t
+                realloc_l;
+
+              char
+                *new_value;
+
+              realloc_l=p->length+attribute->length+1;
+              new_value=MagickReallocateResourceLimitedMemory(char *,p->value,realloc_l);
+              if (new_value != (char *) NULL)
+                p->value=new_value;
+              else
+                MagickFreeResourceLimitedMemory(char *,p->value);
               if (p->value != (char *) NULL)
                 {
-                  (void) memcpy(p->value+p->length,attribute->value,min_l-p->length-1);
+                  (void) memcpy(p->value+p->length,attribute->value,realloc_l-p->length-1);
                   p->length += attribute->length;
                   p->value[p->length] = '\0';
                 }

@@ -767,6 +767,177 @@ SVGValidateElementId(SVGInfo *svg_info, char *id,const size_t id_size)
    return status;
 }
 
+static MagickBool
+IsValidSVGEmOrExLength(const char *value)
+{
+  const char
+    *p;
+
+  char
+    *endptr;
+
+  if ((value == (const char *) NULL) || (*value == '\0'))
+    return MagickFalse;
+
+  p = value;
+  while (isspace((int)((unsigned char)*p)))
+    p++;
+
+  if (!isdigit((unsigned char)*p) && (*p != '+') && (*p != '-') && (*p != '.'))
+    return MagickFalse;
+
+  if ((*p == '+') || (*p == '-'))
+    {
+      if (!isdigit((unsigned char)*(p+1)) && (*(p+1) != '.'))
+        return MagickFalse;
+    }
+
+  if (*p == '.')
+    {
+      if (!isdigit((unsigned char)*(p+1)))
+        return MagickFalse;
+    }
+
+  if ((*p == '0') && ((*(p+1) == 'x') || (*(p+1) == 'X')))
+    return MagickFalse;
+
+  (void) strtod(p, &endptr);
+  if (endptr == p)
+    return MagickFalse;
+
+  if (!((LocaleNCompare(endptr, "em", 2) == 0) || (LocaleNCompare(endptr, "ex", 2) == 0)))
+    return MagickFalse;
+
+  endptr += 2;
+  while (*endptr != '\0')
+    {
+      if (!isspace((int)((unsigned char)*endptr)))
+        return MagickFalse;
+      endptr++;
+    }
+
+  return MagickTrue;
+}
+
+static MagickBool
+IsValidSVGOffset(const char *offset)
+{
+  const char
+    *p;
+
+  char
+    *endptr;
+
+  if ((offset == (const char *) NULL) || (*offset == '\0'))
+    return MagickFalse;
+
+  p = offset;
+  while (isspace((int)((unsigned char)*p)))
+    p++;
+
+  if (!isdigit((unsigned char)*p) && (*p != '+') && (*p != '-') && (*p != '.'))
+    return MagickFalse;
+
+  if ((*p == '+') || (*p == '-'))
+    {
+      if (!isdigit((unsigned char)*(p+1)) && (*(p+1) != '.'))
+        return MagickFalse;
+    }
+
+  if (*p == '.')
+    {
+      if (!isdigit((unsigned char)*(p+1)))
+        return MagickFalse;
+    }
+
+  if ((*p == '0') && ((*(p+1) == 'x') || (*(p+1) == 'X')))
+    return MagickFalse;
+
+  (void) strtod(p, &endptr);
+  if (endptr == p)
+    return MagickFalse;
+
+  if (*endptr == '%')
+    endptr++;
+
+  while (*endptr != '\0')
+    {
+      if (!isspace((int)((unsigned char)*endptr)))
+        return MagickFalse;
+      endptr++;
+    }
+
+  return MagickTrue;
+}
+
+static MagickBool
+IsValidSVGPoints(const char *points)
+{
+  const char
+    *p;
+
+  char
+    *endptr;
+
+  size_t
+    count = 0;
+
+  int
+    comma_count;
+
+  if ((points == (const char *) NULL) || (*points == '\0'))
+    return MagickFalse;
+
+  p = points;
+  while (isspace((int)((unsigned char)*p)))
+    p++;
+
+  while (*p != '\0')
+    {
+      if (!isdigit((unsigned char)*p) && (*p != '+') && (*p != '-') && (*p != '.'))
+        return MagickFalse;
+
+      if ((*p == '+') || (*p == '-'))
+        {
+          if (!isdigit((unsigned char)*(p+1)) && (*(p+1) != '.'))
+            return MagickFalse;
+        }
+
+      if (*p == '.')
+        {
+          if (!isdigit((unsigned char)*(p+1)))
+            return MagickFalse;
+        }
+
+      if ((*p == '0') && ((*(p+1) == 'x') || (*(p+1) == 'X')))
+        return MagickFalse;
+
+      (void) strtod(p, &endptr);
+      if (endptr == p)
+        return MagickFalse;
+
+      count++;
+      p = endptr;
+
+      comma_count = 0;
+      while (isspace((int)((unsigned char)*p)) || (*p == ','))
+        {
+          if (*p == ',')
+            {
+              comma_count++;
+              if (comma_count > 1)
+                return MagickFalse;
+            }
+          p++;
+        }
+
+      if ((*p == '\0') && (comma_count > 0))
+        return MagickFalse;
+    }
+
+  return ((count >= 2) && (count % 2 == 0)) ? MagickTrue : MagickFalse;
+}
+
 static void
 SVGStartElement(void *context,const xmlChar *name,
                 const xmlChar **attributes)
@@ -1442,7 +1613,17 @@ SVGStartElement(void *context,const xmlChar *name,
                       char * pUnit;
                       (void) MagickGetToken(value,&pUnit,token,sizeof(token));
                       if  ( *pUnit && ((LocaleNCompare(pUnit,"em",2) == 0) || (LocaleNCompare(pUnit,"ex",2) == 0)) )
-                        MVGPrintf(svg_info->file,"textdx %s\n",value);  /* postpone interpretation of "em" or "ex" until we know point size */
+                        {
+                          if (!IsValidSVGEmOrExLength(value))
+                            {
+                              (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                                                    "Skipping attribute '%s' due to invalid value (%s)\n",
+                                                    keyword, value);
+                              ThrowException(svg_info->exception,DrawError,InvalidAttributeArgument,value);
+                              break;
+                            }
+                          MVGPrintf(svg_info->file,"textdx %s\n",value);  /* postpone interpretation of "em" or "ex" until we know point size */
+                        }
                       else
                         MVGPrintf(svg_info->file,"textdx %g\n",dx);
                     }
@@ -1458,7 +1639,17 @@ SVGStartElement(void *context,const xmlChar *name,
                       char * pUnit;
                       (void) MagickGetToken(value,&pUnit,token,sizeof(token));
                       if  ( *pUnit && ((LocaleNCompare(pUnit,"em",2) == 0) || (LocaleNCompare(pUnit,"ex",2) == 0)) )
-                        MVGPrintf(svg_info->file,"textdy %s\n",value);  /* postpone interpretation of "em" or "ex" until we know point size */
+                        {
+                          if (!IsValidSVGEmOrExLength(value))
+                            {
+                              (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                                                    "Skipping attribute '%s' due to invalid value (%s)\n",
+                                                    keyword, value);
+                              ThrowException(svg_info->exception,DrawError,InvalidAttributeArgument,value);
+                              break;
+                            }
+                          MVGPrintf(svg_info->file,"textdy %s\n",value);  /* postpone interpretation of "em" or "ex" until we know point size */
+                        }
                       else
                         MVGPrintf(svg_info->file,"textdy %g\n",dy);
                     }
@@ -1743,6 +1934,15 @@ SVGStartElement(void *context,const xmlChar *name,
             {
               if (LocaleCompare(keyword,"offset") == 0)
                 {
+                  if (!IsValidSVGOffset(value))
+                    {
+                      (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                                            "Skipping attribute '%s' due to invalid value (%s)\n",
+                                            keyword, value);
+                      ThrowException(svg_info->exception,DrawError,InvalidAttributeArgument,value);
+                      MagickFreeMemory(svg_info->offset);
+                      break;
+                    }
                   (void) CloneString(&svg_info->offset,value);
                   break;
                 }
@@ -1763,6 +1963,15 @@ SVGStartElement(void *context,const xmlChar *name,
                 }
               if (LocaleCompare(keyword,"points") == 0)
                 {
+                  if (!IsValidSVGPoints(value))
+                    {
+                      (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                                            "Skipping attribute '%s' due to invalid value (%s)\n",
+                                            keyword, value);
+                      ThrowException(svg_info->exception,DrawError,InvalidAttributeArgument,value);
+                      MagickFreeMemory(svg_info->vertices);
+                      break;
+                    }
                   (void) CloneString(&svg_info->vertices,value);
                   break;
                 }
@@ -1856,7 +2065,7 @@ SVGStartElement(void *context,const xmlChar *name,
                 }
               if (LocaleCompare(keyword,"stroke-dasharray") == 0)
                 {
-                  MVGPrintf(svg_info->file,"stroke-dasharray %s\n",value);
+                  MVGPrintf(svg_info->file,"stroke-dasharray '%s'\n",value);
                   break;
                 }
               if (LocaleCompare(keyword,"stroke-dashoffset") == 0)
@@ -1878,7 +2087,7 @@ SVGStartElement(void *context,const xmlChar *name,
               if (LocaleCompare(keyword,"stroke-miterlimit") == 0)
                 {
                   double stroke_miterlimit;
-                  if ((MagickAtoFChk(value,&stroke_miterlimit) != MagickPass) ||
+                  if ((MagickAtoFChk(value,&stroke_miterlimit) == MagickFail) ||
                       stroke_miterlimit < 1.0)
                     {
                       errno=0;
@@ -2074,7 +2283,7 @@ SVGStartElement(void *context,const xmlChar *name,
                                   }
                                 if (LocaleCompare(keyword,"stroke-dasharray") == 0)
                                   {
-                                    MVGPrintf(svg_info->file,"stroke-dasharray %s\n",value);
+                                    MVGPrintf(svg_info->file,"stroke-dasharray '%s'\n",value);
                                     break;
                                   }
                                 if (LocaleCompare(keyword,"stroke-dashoffset") == 0)
@@ -2096,7 +2305,7 @@ SVGStartElement(void *context,const xmlChar *name,
                                 if (LocaleCompare(keyword,"stroke-miterlimit") == 0)
                                   {
                                     double stroke_miterlimit;
-                                    if ((MagickAtoFChk(value,&stroke_miterlimit) != MagickPass) ||
+                                    if ((MagickAtoFChk(value,&stroke_miterlimit) == MagickFail) ||
                                         stroke_miterlimit < 1.0)
                                       {
                                         errno=0;
@@ -2218,6 +2427,15 @@ SVGStartElement(void *context,const xmlChar *name,
             {
               if (LocaleCompare(keyword,"verts") == 0)
                 {
+                  if (!IsValidSVGPoints(value))
+                    {
+                      (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                                            "Skipping attribute '%s' due to invalid value (%s)\n",
+                                            keyword, value);
+                      ThrowException(svg_info->exception,DrawError,InvalidAttributeArgument,value);
+                      MagickFreeMemory(svg_info->vertices);
+                      break;
+                    }
                   (void) CloneString(&svg_info->vertices,value);
                   break;
                 }
@@ -2458,10 +2676,21 @@ SVGStartElement(void *context,const xmlChar *name,
               /* check if background color was specified using <svg ... style="background:color" */
               if  ( svg_element_background_color[0] != '\0' )
                 {
-                  MVGPrintf(svg_info->file,"push graphic-context\n");
-                  MVGPrintf(svg_info->file,"fill %s\n",svg_element_background_color);
-                  MVGPrintf(svg_info->file,"rectangle 0,0 %g,%g\n",svg_info->view_box.width,svg_info->view_box.height);
-                  MVGPrintf(svg_info->file,"pop graphic-context\n");
+                  if (strpbrk(svg_element_background_color,"'\n\r") != (char *) NULL)
+                    {
+                      (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                                            "Skipping background color due to invalid value (%s)\n",
+                                            svg_element_background_color);
+                      ThrowException(svg_info->exception,DrawError,InvalidAttributeArgument,
+                                     svg_element_background_color);
+                    }
+                  else
+                    {
+                      MVGPrintf(svg_info->file,"push graphic-context\n");
+                      MVGPrintf(svg_info->file,"fill '%s'\n",svg_element_background_color);
+                      MVGPrintf(svg_info->file,"rectangle 0,0 %g,%g\n",svg_info->view_box.width,svg_info->view_box.height);
+                      MVGPrintf(svg_info->file,"pop graphic-context\n");
+                    }
                 }
             }/*outermost <svg>*/
         }
@@ -2861,7 +3090,7 @@ void    ProcessStyleClassDefs (
                   }
                 if (LocaleCompare(keyword,"stroke-dasharray") == 0)
                   {
-                    MVGPrintf(svg_info->file,"stroke-dasharray %s\n",value);
+                    MVGPrintf(svg_info->file,"stroke-dasharray '%s'\n",value);
                     break;
                   }
                 if (LocaleCompare(keyword,"stroke-dashoffset") == 0)
@@ -2883,7 +3112,7 @@ void    ProcessStyleClassDefs (
                 if (LocaleCompare(keyword,"stroke-miterlimit") == 0)
                   {
                     double stroke_miterlimit;
-                    if ((MagickAtoFChk(value,&stroke_miterlimit) != MagickPass) || stroke_miterlimit < 1.0)
+                    if ((MagickAtoFChk(value,&stroke_miterlimit) == MagickFail) || stroke_miterlimit < 1.0)
                       {
                         errno=0;
                         ThrowException(svg_info->exception,DrawError,InvalidPrimitiveArgument,value);
@@ -3176,7 +3405,21 @@ SVGEndElement(void *context,const xmlChar *name)
           }
         if (LocaleCompare((char *) name,"polygon") == 0)
           {
-            MVGPrintf(svg_info->file,"polygon %s\n",svg_info->vertices);
+            if ((svg_info->vertices == (char *) NULL) || !IsValidSVGPoints(svg_info->vertices))
+              {
+                if (svg_info->exception->severity < ErrorException)
+                  {
+                    (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                                          "Skipping polygon due to invalid points (%s)\n",
+                                          svg_info->vertices != (char *) NULL ? svg_info->vertices : "none");
+                    ThrowException(svg_info->exception,DrawError,InvalidAttributeArgument,
+                                   svg_info->vertices != (char *) NULL ? svg_info->vertices : "none");
+                  }
+              }
+            else
+              {
+                MVGPrintf(svg_info->file,"polygon %s\n",svg_info->vertices);
+              }
             MVGPrintf(svg_info->file,"pop graphic-context\n");
             if  ( svg_info->idLevelInsideDefs == svg_info->n )  /* emit a "pop id" if warranted */
               {
@@ -3187,7 +3430,21 @@ SVGEndElement(void *context,const xmlChar *name)
           }
         if (LocaleCompare((char *) name,"polyline") == 0)
           {
-            MVGPrintf(svg_info->file,"polyline %s\n",svg_info->vertices);
+            if ((svg_info->vertices == (char *) NULL) || !IsValidSVGPoints(svg_info->vertices))
+              {
+                if (svg_info->exception->severity < ErrorException)
+                  {
+                    (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                                          "Skipping polyline due to invalid points (%s)\n",
+                                          svg_info->vertices != (char *) NULL ? svg_info->vertices : "none");
+                    ThrowException(svg_info->exception,DrawError,InvalidAttributeArgument,
+                                   svg_info->vertices != (char *) NULL ? svg_info->vertices : "none");
+                  }
+              }
+            else
+              {
+                MVGPrintf(svg_info->file,"polyline %s\n",svg_info->vertices);
+              }
             MVGPrintf(svg_info->file,"pop graphic-context\n");
             if  ( svg_info->idLevelInsideDefs == svg_info->n )  /* emit a "pop id" if warranted */
               {
@@ -3247,7 +3504,20 @@ SVGEndElement(void *context,const xmlChar *name)
       {
         if (LocaleCompare((char *) name,"stop") == 0)
           {
-            MVGPrintf(svg_info->file,"stop-color '%s' %s\n",svg_info->stop_color,
+            if ((svg_info->offset == (char *) NULL) || !IsValidSVGOffset(svg_info->offset))
+              {
+                if (svg_info->exception->severity < ErrorException)
+                  {
+                    (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                                          "Skipping stop element due to invalid offset (%s)\n",
+                                          svg_info->offset != (char *) NULL ? svg_info->offset : "none");
+                    ThrowException(svg_info->exception,DrawError,InvalidAttributeArgument,
+                                   svg_info->offset != (char *) NULL ? svg_info->offset : "none");
+                  }
+                break;
+              }
+            MVGPrintf(svg_info->file,"stop-color '%s' '%s'\n",
+                      svg_info->stop_color != (char *) NULL ? svg_info->stop_color : "black",
                       svg_info->offset);
             break;
           }
@@ -3740,7 +4010,13 @@ ReadSVGImage(const ImageInfo *image_info,ExceptionInfo *exception)
           /* fprintf(stderr,"SVG: %s\n", message); */
           status=xmlParseChunk(parser,message,(int) n,False);
           if (status != 0)
-            break;
+            {
+              (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                                    "  xmlParseChunk returned error status %d",
+                                    status);
+              ThrowException(svg_info.exception,CoderError,XMLParserFailure,image->filename);
+              break;
+            }
           /*
             The following should not be needed since SVGError invokes
             xmlStopParser() which should stop the parser by causing

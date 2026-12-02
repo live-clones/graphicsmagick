@@ -2226,7 +2226,7 @@ if test "$have_zlib" = 'yes' -a "$with_png" = 'yes' ; then
        for png_libs_arg in $PNG_LIBS ; do
          printf "Testing png_libs_arg ${png_libs_arg}\n"
          case $png_libs_arg in
-           -lpng*)
+           -lpng*|-llibpng*)
              pnglibs=$png_libs_arg
              printf "Assigning pnglibs=${pnglibs}\n"
              break 1
@@ -2837,7 +2837,7 @@ if test "$with_tiff" != 'no' ; then
     OLD_CFLAGS=$CFLAGS
     OLD_CPPFLAGS=$CPPFLAGS
     OLD_LIBS=$LIBS
-    PKG_CHECK_MODULES([TIFF], [libtiff-4], [passed=`expr $passed + 1`], [failed=`expr $failed + 1`])
+    PKG_CHECK_MODULES([TIFF], [libtiff-4 >= 4.0.0], [passed=`expr $passed + 1`], [failed=`expr $failed + 1`])
     #set -x
     if test $failed -eq 0 ; then
         if test -n "$VERBOSE" ; then
@@ -3116,7 +3116,7 @@ if test "$with_heif" != 'no' ; then
     #  -lheif
     # pkg-config --cflags libheif
     #  nada
-    PKG_CHECK_MODULES([HEIF], [libheif], [passed=`expr $passed + 1`], [failed=`expr $failed + 1`])
+    PKG_CHECK_MODULES([HEIF], [libheif >= 1.14.0], [passed=`expr $passed + 1`], [failed=`expr $failed + 1`])
     if test $failed -eq 0 ; then
       if test -n "$VERBOSE" ; then
         printf "HEIF_LIBS=${HEIF_LIBS}\n"
@@ -3228,6 +3228,9 @@ AC_SUBST([LIB_JP2])
 
 #
 # Check for Windows gdi32/user32 libraries (for Windows clipboard support)
+# gdi32 does not depend on user32
+# user32 is needed for Windows clipboard support
+# gdi32 is needed to deal with DIBs (from clipboard).
 #
 have_gdi32='no'
 if test "$with_gdi32" != 'no' ; then
@@ -3236,20 +3239,20 @@ if test "$with_gdi32" != 'no' ; then
   AC_MSG_RESULT()
   failed=0
   passed=0
-  #found_libuser32=0
-  #found_libgdi32=0
+  found_libuser32=0
+  found_libgdi32=0
   AC_CHECK_HEADER([windows.h],[passed=`expr $passed + 1`],[failed=`expr $failed + 1`])
   AC_CHECK_HEADER([winuser.h],[passed=`expr $passed + 1`],[failed=`expr $failed + 1`],[#include <windows.h>])
   AC_CHECK_HEADER([wingdi.h],[passed=`expr $passed + 1`],[failed=`expr $failed + 1`],[#include <windows.h>])
   # For some reason MSYS2 and Cygwin i686 build fails library tests.
-  #AC_CHECK_LIB([user32],[OpenClipboard],[found_libuser32=`expr $found_libuser32 + 1`],[],[])
-  #AC_CHECK_LIB([gdi32],[CreateDIBSection],[found_libgdi32=`expr $found_libgdi32 + 1`],[],[])
-  #if test $found_libuser32 -gt 0 -a  $found_libgdi32 -gt 0
-  #then
-  #  passed=`expr $passed + 1`
-  #else
-  #  failed=`expr $failed + 1`
-  #fi
+  AC_CHECK_LIB([user32],[OpenClipboard],[found_libuser32=`expr $found_libuser32 + 1`],[],[])
+  AC_CHECK_LIB([gdi32],[CreateDIBSection],[found_libgdi32=`expr $found_libgdi32 + 1`],[],[])
+  if test $found_libuser32 -gt 0 -a  $found_libgdi32 -gt 0
+  then
+    passed=`expr $passed + 1`
+  else
+    failed=`expr $failed + 1`
+  fi
   if test "$cygwin_build" = yes -o "$native_win32_build" = yes ; then
         passed=`expr $passed + 1`
   fi
@@ -4209,7 +4212,7 @@ fi
 
 if test "$build_modules" != 'no' ; then
   MAGICK_DEP_LIBS=''
-  for token in $LIB_FPX $LCMS2_LIBS $LIB_LCMS $FREETYPE_LIBS $LIB_TTF $LIB_TTF $LIB_XEXT $LIB_IPC $LIB_X11 $LIB_BZLIB $ZLIB_LIBS $LIB_ZLIB $LIB_LTDL $LIB_TRIO $LIB_GDI32 $LIBS_USER $LIB_MATH $LIB_THREAD $LIB_TCMALLOC $LIB_UMEM $LIB_MTMALLOC ; do
+  for token in $LIB_FPX $LCMS2_LIBS $LIB_LCMS $FREETYPE_LIBS $LIB_TTF $LIB_TTF $LIB_XEXT $LIB_IPC $LIB_X11 $XML_LIBS $LIB_XML_DEPS $LIB_BZLIB $ZLIB_LIBS $LIB_ZLIB $LIB_LTDL $LIB_TRIO $LIB_GDI32 $LIBS_USER $LIB_MATH $LIB_THREAD $LIB_TCMALLOC $LIB_UMEM $LIB_MTMALLOC ; do
     case $token in
       -l*)
         # Add token to MAGICK_DEP_LIBS if not already present
@@ -4364,7 +4367,7 @@ if test "${urwbase35otf_font_dir}x" != 'x' ; then
 fi
 printf "URW Base35 fonts  --with-base35otf-font-dir=$with_gs_font_dir\t$result_urwbase35otf_font_dir\n"
 
-printf "Windows GDI32     --with-gdi32=$with_gdi32      \t$have_gdi32\n"
+printf "Windows GDI32     --with-gdi32=$with_gdi32      \t$have_gdi32" ; if test -n "$LIB_GDI32" ; then printf " ($LIB_GDI32)\n" ; else printf "\n" ; fi
 printf "JBIG              --with-jbig=$with_jbig        \t$have_jbig" ; if test -n "$LIB_JBIG" ; then printf " ($LIB_JBIG)\n" ; else printf "\n" ; fi
 printf "JPEG v1           --with-jpeg=$with_jpeg        \t$have_jpeg" ; if test -n "$LIB_JPEG" ; then printf " ($LIB_JPEG)\n" ; else printf "\n" ; fi
 printf "JPEG-2000         --with-jp2=$with_jp2          \t$have_jp2" ; if test -n "$LIB_JP2" ; then printf " ($LIB_JP2)\n" ; else printf "\n" ; fi

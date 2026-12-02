@@ -92,10 +92,30 @@ color="#00B04F"><font size="+1">
 <table width="94%" border="0" cellspacing="0" cellpadding="8">
 <tr><td width="3%"><br></td><td>
 <p>
+The Magick scripting language (MSL) is an XML-based scripting language
+used to execute sequences of image processing commands.
+<br>&nbsp;<br>
+<p>
 The Magick scripting language (MSL) will primarily benefit those that
 want to accomplish custom image processing tasks but do not wish to
 program, or those that do not have access to a Perl interpreter or a
-compiler.  The interpreter is called conjure and here is an example
+compiler.
+<br>&nbsp;<br>
+<p>
+WARNING: While not being a Turing-complete programming language, MSL
+is still a scripting language capable of doing arbitrary things. Be
+sure that you know what an existing script does prior to invoking
+it. MSL scripts can request to read from or write to arbitrary
+locations on the server, or trigger specific coders. Without access
+controls, MSL scripts are able to read files which are expected to be
+private, and render into an image which might be viewed by others.
+MSL scripts may be used to produce non-image output such as Unix shell
+scripts or private keys.  MSL scripts are able to overwrite files
+which are important to the user.  MSL scripts are able to open URLs,
+including to internal private servers, resulting in possible
+Server-Side Request Forgery (SSRF).
+<br>&nbsp;<br>
+<p>The interpreter is called conjure and here is an example
 script:
 <pre>
     &lt;?xml version="1.0" encoding="UTF-8"?&gt;
@@ -243,7 +263,7 @@ width=15><b><font face="Helvetica, Arial"
 ALT=">" BORDER=0 height=14
 width=15><b><font face="Helvetica, Arial"
 ><font color="#00B04F"><font size="+1">
-    <a href="GraphicsMagick.html#details-version">-version</a>
+    <a href="GraphicsMagick.html#details--version">--version</a>
 </font></font></font></b></td></tr></table>
 <table width="90%" border="0" cellspacing="0"              cellpadding="8">              <tr><td width="6%"><br></td><td>print compact GNU-style GraphicsMagick version information</td></tr></table>
 </td></tr></table>

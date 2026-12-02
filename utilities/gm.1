@@ -1,4 +1,4 @@
-.TH gm 1 "2026/10/05" "GraphicsMagick"
+.TH gm 1 "2026/11/22" "GraphicsMagick"
 .TP
 .in 15
 .in 15
@@ -82,8 +82,9 @@ value to the executing environment.
 composites images (blends or merges images together) to create new images.
 
 \fBconjure\fP
-interprets and executes scripts in
-the Magick Scripting Language (MSL).
+interprets and executes scripts in the Magick Scripting Language
+(MSL). MSL is an XML-based scripting language used to execute
+sequences of image processing commands.
 
 \fBconvert\fP
 converts an input file using one image format to an output file with
@@ -132,26 +133,33 @@ The \fBGraphicsMagick\fP utilities recognize the following image formats:
  o  8BIM      rw- Photoshop resource format
  o  8BIMTEXT  rw- Photoshop resource text format
  o  8BIMWTEXT rw- Photoshop resource wide text format
+ o  AAI       rw+ AAI Dune image
  o  APP1      rw- Raw application information
  o  APP1JPEG  rw- Raw JPEG binary data
- o  ART       r-- PF1: 1st Publisher
+ o  ART       rw- PF1: 1st Publisher
  o  ARW       r-- Sony Alpha DSLR RAW
+ o  AVCI      r-- Advanced Video Coding Image Format
+ o  AVIF      r-- AV1 Image Format
  o  AVS       rw+ AVS X image
+ o  B         rw+ Raw blue samples
  o  BIE       rw- Joint Bi-level Image experts Group
                   interchange format
+ o  BIGTIFF   rw- Tagged Image File Format (64-bit offsets)
  o  BMP       rw+ Microsoft Windows bitmap image
  o  BMP2      -w- Microsoft Windows bitmap image v2
  o  BMP3      -w- Microsoft Windows bitmap image v3
+ o  BRF       -w- BRF ASCII Braille format
+ o  C         rw+ Raw cyan samples
  o  CACHE     --- Magick Persistent Cache image format
  o  CALS      rw- Continuous Acquisition and Life-cycle
                   Support Type 1 image
  o  CAPTION   r-- Caption (requires separate size info)
  o  CIN       rw- Kodak Cineon Format
- o  CMYK      rw- Raw cyan, magenta, yellow, and black
-                  samples (8 or 16 bits, depending on
+ o  CMYK      rw+ Raw cyan, magenta, yellow, and black
+                  samples (8/16/32 bits, depending on
                   the image depth)
- o  CMYKA     rw- Raw cyan, magenta, yellow, black, and
-                  matte samples (8 or 16 bits, depending
+ o  CMYKA     rw+ Raw cyan, magenta, yellow, black, and
+                  matte samples (8/16/32 bits, depending
                   on the image depth)
  o  CR2       r-- Canon Photo RAW
  o  CRW       r-- Canon Photo RAW
@@ -180,9 +188,11 @@ The \fBGraphicsMagick\fP utilities recognize the following image formats:
                   with MS-DOS TIFF preview
  o  EXIF      rw- Exif digital camera binary data
  o  FAX       rw+ Group 3 FAX (Not TIFF Group3 FAX!)
+ o  FILE      r-- Uniform Resource Locator (file://)
  o  FITS      rw- Flexible Image Transport System
  o  FRACTAL   r-- Plasma fractal image
  o  FPX       rw- FlashPix Format
+ o  G         rw+ Raw green samples
  o  GIF       rw+ CompuServe graphics interchange format
  o  GIF87     rw- CompuServe graphics interchange format
                   (version 87a)
@@ -190,6 +200,10 @@ The \fBGraphicsMagick\fP utilities recognize the following image formats:
                   another
  o  GRAY      rw+ Raw gray samples (8/16/32 bits,
                   depending on the image depth)
+ o  GRAYA     rw+ Raw gray samples + alpha (8/16/32 bits,
+                  depending on the image depth)
+ o  HEIC      r-- High-Efficiency Image Codec in HEIF
+ o  HEIF      r-- High Efficiency Image Format
  o  HISTOGRAM -w- Histogram of the image
  o  HRZ       r-- HRZ: Slow scan TV
  o  HTML      -w- Hypertext Markup Language and a
@@ -202,45 +216,59 @@ The \fBGraphicsMagick\fP utilities recognize the following image formats:
  o  IDENTITY  r-- Hald CLUT identity image
  o  IMAGE     r-- GraphicsMagick Embedded Image
  o  INFO      -w+ Image descriptive information and
-                   statistics
+                  statistics
  o  IPTC      rw- IPTC Newsphoto
  o  IPTCTEXT  rw- IPTC Newsphoto text format
  o  IPTCWTEXT rw- IPTC Newsphoto wide text format
+ o  ISOBRL    -w- ISO/TR 11548-1 format
+ o  ISOBRL6   -w- ISO/TR 11548-1 format 6dot
+ o  J2C       rw- JPEG-2000 Code Stream Syntax
  o  JBG       rw+ Joint Bi-level Image experts Group
                   interchange format
  o  JBIG      rw+ Joint Bi-level Image experts Group
                   interchange format
  o  JNG       rw- JPEG Network Graphics
+ o  JNX       r-- Garmin tile storage format
  o  JP2       rw- JPEG-2000 JP2 File Format Syntax
  o  JPC       rw- JPEG-2000 Code Stream Syntax
  o  JPEG      rw- Joint Photographic Experts Group
                   JFIF format
  o  JPG       rw- Joint Photographic Experts Group
                   JFIF format
+ o  JXL       rw- JXL Image Format
+ o  K         rw+ Raw black samples
  o  K25       r-- Kodak Photo RAW
  o  KDC       r-- Kodak Photo RAW
  o  LABEL     r-- Text image format
+ o  M         rw+ Raw magenta samples
  o  M2V       rw+ MPEG-2 Video Stream
+ o  MAC       r-- Mac Paint
  o  MAP       rw- Colormap intensities and indices
- o  MAT       r-- MATLAB image format
- o  MATTE     -w+ MATTE format
+ o  MAT       rw+ MATLAB image format
+ o  MATTE     -w+ MATTE raw opacity format
+ o  MEF       r-- Mamiya Photo RAW
  o  MIFF      rw+ Magick Image File Format
  o  MNG       rw+ Multiple-image Network Graphics
  o  MONO      rw- Bi-level bitmap in least-significant-
                   -byte-first order
+ o  MP4       r-- MPEG-4 Part 14 in HEIF
  o  MPC       rw+ Magick Persistent Cache image format
- o  MPEG      rw+ MPEG-1 Video Stream
- o  MPG       rw+ MPEG-1 Video Stream
+ o  MPEG      -w+ MPEG-1 Video Stream
+ o  MPG       -w+ MPEG-1 Video Stream
  o  MRW       r-- Minolta Photo Raw
  o  MSL       r-- Magick Scripting Language
  o  MTV       rw+ MTV Raytracing image format
  o  MVG       rw- Magick Vector Graphics
  o  NEF       r-- Nikon Electronic Format
  o  NULL      r-- Constant image of uniform color
+ o  O         rw+ Raw opacity samples
+ o  ORA       r-- Open Raster
+ o  ORF       r-- Olympus Photo RAW
  o  OTB       rw- On-the-air bitmap
  o  P7        rw+ Xv thumbnail format
  o  PAL       rw- 16bit/pixel interleaved YUV
- o  PALM      rw- Palm Pixmap
+ o  PALM      r-- Palm Pixmap
+ o  PAM       rw+ Portable Arbitrary Map format
  o  PBM       rw+ Portable bitmap format (black and white)
  o  PCD       rw- Photo CD
  o  PCDS      rw- Photo CD
@@ -250,10 +278,10 @@ The \fBGraphicsMagick\fP utilities recognize the following image formats:
  o  PDB       rw+ Palm Database ImageViewer Format
  o  PDF       rw+ Portable Document Format
  o  PEF       r-- Pentax Electronic File
- o  PFA       r-- TrueType font
- o  PFB       r-- TrueType font
+ o  PFA       r-- Postscript Type 1 font (ASCII)
+ o  PFB       r-- Postscript Type 1 font (binary)
  o  PGM       rw+ Portable graymap format (gray scale)
- o  PGX       r-- JPEG-2000 VM Format
+ o  PGX       rw- JPEG-2000 VM Format
  o  PICON     rw- Personal Icon
  o  PICT      rw- Apple Macintosh QuickDraw/PICT
  o  PIX       r-- Alias/Wavefront RLE image format
@@ -263,6 +291,10 @@ The \fBGraphicsMagick\fP utilities recognize the following image formats:
                   opaque only
  o  PNG32     rw- Portable Network Graphics, 32 bit RGBA
                   semitransparency OK
+ o  PNG48     rw- Portable Network Graphics, 48 bit RGB
+                  opaque or binary transparent OK
+ o  PNG64     rw- Portable Network Graphics, 64 bit RGBA
+                  opaque or transparent OK
  o  PNG8      rw- Portable Network Graphics, 8-bit
                   indexed, binary transparency only
  o  PNM       rw+ Portable anymap
@@ -272,9 +304,9 @@ The \fBGraphicsMagick\fP utilities recognize the following image formats:
  o  PS        rw+ Adobe PostScript
  o  PS2       -w+ Adobe Level II PostScript
  o  PS3       -w+ Adobe Level III PostScript
- o  PSD       rw- Adobe Photoshop bitmap
  o  PTIF      rw- Pyramid encoded TIFF
  o  PWP       r-- Seattle Film Works
+ o  R         rw+ Raw red samples
  o  RAF       r-- Fuji Photo RAW
  o  RAS       rw+ SUN Rasterfile
  o  RGB       rw+ Raw red, green, and blue samples
@@ -286,17 +318,23 @@ The \fBGraphicsMagick\fP utilities recognize the following image formats:
  o  SGI       rw+ Irix RGB image
  o  SHTML     -w- Hypertext Markup Language and a
                   client-side image map
+ o  SR2       r-- Sony Photo RAW
+ o  SRF       r-- Sony Photo RAW
  o  STEGANO   r-- Steganographic image
  o  SUN       rw+ SUN Rasterfile
- o  SVG       rw+ Scalable Vector Gaphics
+ o  SVG       r-- Scalable Vector Gaphics
+ o  SVGZ      r-- Scalable Vector Gaphics
+                  (ZIP compressed)
  o  TEXT      rw+ Raw text
  o  TGA       rw+ Truevision Targa image
  o  TIFF      rw+ Tagged Image File Format
  o  TILE      r-- Tile image with a texture
  o  TIM       r-- PSX TIM
- o  TOPOL     r-- TOPOL X Image
+ o  TOPOL     rw- TOPOL X Image
  o  TTF       r-- TrueType font
- o  TXT       rw+ Raw text
+ o  TXT       rw+ ASCII Text
+ o  UBRL      -w- Unicode Text format
+ o  UBRL6     -w- Unicode Text format 6dot
  o  UIL       -w- X-Motif UIL table
  o  UYVY      rw- 16bit/pixel interleaved YUV
  o  VDA       rw+ Truevision Targa image
@@ -305,8 +343,9 @@ The \fBGraphicsMagick\fP utilities recognize the following image formats:
  o  VIFF      rw+ Khoros Visualization image
  o  VST       rw+ Truevision Targa image
  o  WBMP      rw- Wireless Bitmap (level 0) image
+ o  WEBP      rw- WebP Image Format
  o  WMF       r-- Windows Metafile
- o  WPG       r-- Word Perfect Graphics
+ o  WPG       rw- Word Perfect Graphics
  o  X         rw- X Image
  o  X3F       r-- Foveon X3 (Sigma/Polaroid) RAW
  o  XBM       rw- X Windows system bitmap (black
@@ -1052,19 +1091,19 @@ space, then the change-image pixel intensities are used.
 .B "-compress \fI<type>"\fP
 \fRthe type of image compression
 
-Choices are: \fINone\fP, \fIBZip\fP, \fIFax\fP,
-\fIGroup3\fP, \fIGroup4\fP,
-\fIJPEG\fP, \fILossless\fP,
-\fILZW\fP, \fIRLE\fP, \fIZip\fP, \fILZMA\fP, \fIJPEG2000\fP,
-\fIJPEG2000\fP, \fIJBIG\fP, \fIJBIG2\fP, \fIWebP\fP, or \fIZSTD\fP.
+Choices are: \fINone\fP, \fIBZip\fP, \fIFax\fP, \fIGroup3\fP,
+\fIGroup4\fP, \fIJBIG2\fP, \fIJBIG\fP, \fIJPEG2000\fP,
+\fIJPEG\fP, \fILERC\fP, \fILZMA\fP, \fILZW\fP,
+\fILosslessJPEG\fP, \fIRLE\fP, \fIWebP\fP, \fIZSTD\fP, \fIZip\fP
 
 
-Specify \fB+compress\fP to store the binary image in an uncompressed format.
-The default is the compression type of the specified image file.
+Specify \fB+compress\fP or \fB-compress None\fP to store the binary
+image in an uncompressed format.  The default is the compression type
+of the specified image file.
 
-\fI"Lossless"\fP refers to lossless JPEG, which is only available if
-the JPEG library has been patched to support it. Use of lossless JPEG is
-generally not recommended.
+\fILossless\fP or \fILosslessJPEG\fP refers to lossless JPEG,
+which is only available if the JPEG library has been patched to
+support it. Use of lossless JPEG is generally not recommended.
 
 Use the \fB-quality\fP option to set the compression level to be used
 by the JPEG, JPEG-2000, PNG, MIFF, MPEG, and TIFF encoders. Use the
@@ -3297,18 +3336,23 @@ For example,
 will help clarify a scanned grayscale or color document, producing a
 bi-level equivalent.
 .TP
-.B "-level \fI<black_point>{,<gamma>}{,<white_point>}{%}"\fP
+.B "-level \fI<black_point>{%}{,<white_point>{%}}{,<gamma>}"\fP
 \fRadjust the level of image contrast
 
-Give one, two or three values delimited with commas: black-point, gamma,
-white-point (e.g. 10,1.0,250 or 2%,0.5,98%). The black and white
-points range from 0 to MaxRGB or from 0 to 100%; if the white point is
-omitted it is set to MaxRGB-black_point. If a "%" sign is present
-anywhere in the string, the black and white points are percentages of
-MaxRGB. Gamma is an exponent that ranges from 0.1 to 10.; if it is
-omitted, the default of 1.0 (no gamma correction) is assumed. This
-interface works similar to Photoshop's "Image->Adjustments->Levels..."
-"Input Levels" interface.
+Give one, two or three values delimited with commas: black-point,
+white-point, gamma (e.g. 10,250,1.0 or 2%,98%,0.5). The black and
+white points range from 0 to MaxRGB or from 0 to 100%; if the white
+point is omitted it is set to MaxRGB-black_point. If a "%" sign is
+present anywhere in the string, the black and white points are
+percentages of MaxRGB. Gamma is an exponent that ranges from 0.1 to
+10.; if it is omitted, the default of 1.0 (no gamma correction) is
+assumed. This interface works similar to Photoshop's
+"Image->Adjustments->Levels..."  "Input Levels" interface.
+
+Note that the parameter ordering changed from 'black/mid/white' to
+black/white/mid' after GraphicsMagick 1.3.49. This is an incompatible
+change but was already expected by MagickWand, and ImageMagick since
+August, 2003.
 .TP
 .B "-limit \fI<type> <value>"\fP
 \fRDisk, File, Images, Map, Memory, Pixels, Width, Height, Read, Threads, or Write resource limit
@@ -3356,6 +3400,12 @@ ordinary file (rather than pipe) then any truncated output file is
 removed.  This option may be used to assure that unexpectedly large
 files are not written.  This option may also be used to simulate what
 will happen if the disk is full.
+
+The number of profiles (binary or text blobs) which may be attached to
+an image may be limited by the \fBProfiles\fP limit. This limit may
+be encountered while reading a file format which supports attached
+profiles, or while associating a profile with an image using an
+API.
 
 The value argument is an absolute value, but may have standard binary
 suffix characters applied ('K', 'M', 'G', 'T', 'P', 'E') to apply a
@@ -5149,7 +5199,7 @@ copyright notice, feature support, and the options used while building
 the software.  This is the same output as produced by the 'version'
 sub-command.
 .TP
-.B "-version"
+.B "--version"
 \fRprint compact GNU-style GraphicsMagick version information
 
 Reports the release version, maximum sample-depth, web-site URL, and
@@ -5771,7 +5821,7 @@ Options, above.
 .B "-version"
 \fRprint detailed GraphicsMagick version/build information
 .TP
-.B "-version"
+.B "--version"
 \fRprint compact GNU-style GraphicsMagick version information
 .TP
 .B "-visual \fI<type>"\fP
@@ -6347,7 +6397,7 @@ Options, above.
 .B "-version"
 \fRprint detailed GraphicsMagick version/build information
 .TP
-.B "-version"
+.B "--version"
 \fRprint compact GNU-style GraphicsMagick version information
 
 For a more detailed description of each option, see
@@ -6594,7 +6644,7 @@ Options, above.
 .B "-version"
 \fRprint detailed GraphicsMagick version/build information
 .TP
-.B "-version"
+.B "--version"
 \fRprint compact GNU-style GraphicsMagick version information
 .TP
 .B "-watermark \fI<brightness>x<saturation>"\fP
@@ -6611,10 +6661,30 @@ Options, above.
 
 .SH GM CONJURE
 
+The Magick scripting language (MSL) is an XML-based scripting language
+used to execute sequences of image processing commands.
+
+
 The Magick scripting language (MSL) will primarily benefit those that
 want to accomplish custom image processing tasks but do not wish to
 program, or those that do not have access to a Perl interpreter or a
-compiler.  The interpreter is called conjure and here is an example
+compiler.
+
+
+WARNING: While not being a Turing-complete programming language, MSL
+is still a scripting language capable of doing arbitrary things. Be
+sure that you know what an existing script does prior to invoking
+it. MSL scripts can request to read from or write to arbitrary
+locations on the server, or trigger specific coders. Without access
+controls, MSL scripts are able to read files which are expected to be
+private, and render into an image which might be viewed by others.
+MSL scripts may be used to produce non-image output such as Unix shell
+scripts or private keys.  MSL scripts are able to overwrite files
+which are important to the user.  MSL scripts are able to open URLs,
+including to internal private servers, resulting in possible
+Server-Side Request Forgery (SSRF).
+
+The interpreter is called conjure and here is an example
 script:
 
 .nf
@@ -6695,7 +6765,7 @@ Options, above.
 .B "-version"
 \fRprint detailed GraphicsMagick version/build information
 .TP
-.B "-version"
+.B "--version"
 \fRprint compact GNU-style GraphicsMagick version information
 .SH MAGICK SCRIPTING LANGUAGE
 
@@ -7520,7 +7590,7 @@ Options, above.
 .B "-lat \fI<width>x<height>{+-}<offset>{%}"\fP
 \fRperform local adaptive thresholding
 .TP
-.B "-level \fI<black_point>{,<gamma>}{,<white_point>}{%}"\fP
+.B "-level \fI<black_point>{%}{,<white_point>{%}}{,<gamma>}"\fP
 \fRadjust the level of image contrast
 .TP
 .B "-limit \fI<type> <value>"\fP
@@ -7757,7 +7827,7 @@ Options, above.
 .B "-version"
 \fRprint detailed GraphicsMagick version/build information
 .TP
-.B "-version"
+.B "--version"
 \fRprint compact GNU-style GraphicsMagick version information
 .TP
 .B "-view \fI<string>"\fP
@@ -8156,7 +8226,7 @@ detect when image file is modified and redisplay.
 .B "-version"
 \fRprint detailed GraphicsMagick version/build information
 .TP
-.B "-version"
+.B "--version"
 \fRprint compact GNU-style GraphicsMagick version information
 .TP
 .B "-visual \fI<type>"\fP
@@ -10078,7 +10148,7 @@ Options, above.
 .B "-version"
 \fRprint detailed GraphicsMagick version/build information
 .TP
-.B "-version"
+.B "--version"
 \fRprint compact GNU-style GraphicsMagick version information
 
 For a more detailed description of each option, see
@@ -10279,7 +10349,7 @@ Options, above.
 .B "-version"
 \fRprint detailed GraphicsMagick version/build information
 .TP
-.B "-version"
+.B "--version"
 \fRprint compact GNU-style GraphicsMagick version information
 
 For a more detailed description of each option, see
@@ -10515,7 +10585,7 @@ Options, above.
 .B "-lat \fI<width>x<height>{+-}<offset>{%}"\fP
 \fRperform local adaptive thresholding
 .TP
-.B "-level \fI<black_point>{,<gamma>}{,<white_point>}{%}"\fP
+.B "-level \fI<black_point>{%}{,<white_point>{%}}{,<gamma>}"\fP
 \fRadjust the level of image contrast
 .TP
 .B "-limit \fI<type> <value>"\fP
@@ -10743,7 +10813,7 @@ Options, above.
 .B "-version"
 \fRprint detailed GraphicsMagick version/build information
 .TP
-.B "-version"
+.B "--version"
 \fRprint compact GNU-style GraphicsMagick version information
 .TP
 .B "-view \fI<string>"\fP
@@ -11099,7 +11169,7 @@ Options, above.
 .B "-version"
 \fRprint detailed GraphicsMagick version/build information
 .TP
-.B "-version"
+.B "--version"
 \fRprint compact GNU-style GraphicsMagick version information
 .TP
 .B "-white-point \fI<x>,<y>"\fP

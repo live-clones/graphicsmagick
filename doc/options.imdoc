@@ -875,21 +875,21 @@ space, then the change-image pixel intensities are used.
 
 <abs>the type of image compression</abs>
 <pp>
-Choices are: <i>None</i>, <i>BZip</i>, <i>Fax</i>,
-<i>Group3</i>, <i>Group4</i>,
-<i>JPEG</i>, <i>Lossless</i>,
-<i>LZW</i>, <i>RLE</i>, <i>Zip</i>, <i>LZMA</i>, <i>JPEG2000</i>,
-<i>JPEG2000</i>, <i>JBIG</i>, <i>JBIG2</i>, <i>WebP</i>, or <i>ZSTD</i>.
+Choices are: <i>None</i>, <i>BZip</i>, <i>Fax</i>, <i>Group3</i>,
+<i>Group4</i>, <i>JBIG2</i>, <i>JBIG</i>, <i>JPEG2000</i>,
+<i>JPEG</i>, <i>LERC</i>, <i>LZMA</i>, <i>LZW</i>,
+<i>LosslessJPEG</i>, <i>RLE</i>, <i>WebP</i>, <i>ZSTD</i>, <i>Zip</i>
 </pp>
 
 <pp>
-Specify <s>+compress</s> to store the binary image in an uncompressed format.
-The default is the compression type of the specified image file.</pp>
+Specify <s>+compress</s> or <s>-compress None</s> to store the binary
+image in an uncompressed format.  The default is the compression type
+of the specified image file.</pp>
 
 <pp>
-<i>"Lossless"</i> refers to lossless JPEG, which is only available if
-the JPEG library has been patched to support it. Use of lossless JPEG is
-generally not recommended.</pp>
+<i>Lossless</i> or <i>LosslessJPEG</i> refers to lossless JPEG,
+which is only available if the JPEG library has been patched to
+support it. Use of lossless JPEG is generally not recommended.</pp>
 
 <pp>
 Use the <s>-quality</s> option to set the compression level to be used
@@ -3398,20 +3398,26 @@ bi-level equivalent.</pp>
 <!-- ------------ -level -------------------------------------------- -->
 
 <utils apps=convert,mogrify>
-<dopt>-level <black_point>{,<gamma>}{,<white_point>}{%}</opt>
+<dopt>-level <black_point>{%}{,<white_point>{%}}{,<gamma>}</opt>
 
 <abs>adjust the level of image contrast</abs>
 
 <pp>
-Give one, two or three values delimited with commas: black-point, gamma,
-white-point (e.g. 10,1.0,250 or 2%,0.5,98%). The black and white
-points range from 0 to MaxRGB or from 0 to 100%; if the white point is
-omitted it is set to MaxRGB-black_point. If a "%" sign is present
-anywhere in the string, the black and white points are percentages of
-MaxRGB. Gamma is an exponent that ranges from 0.1 to 10.; if it is
-omitted, the default of 1.0 (no gamma correction) is assumed. This
-interface works similar to Photoshop's "Image->Adjustments->Levels..."
-"Input Levels" interface.</pp>
+Give one, two or three values delimited with commas: black-point,
+white-point, gamma (e.g. 10,250,1.0 or 2%,98%,0.5). The black and
+white points range from 0 to MaxRGB or from 0 to 100%; if the white
+point is omitted it is set to MaxRGB-black_point. If a "%" sign is
+present anywhere in the string, the black and white points are
+percentages of MaxRGB. Gamma is an exponent that ranges from 0.1 to
+10.; if it is omitted, the default of 1.0 (no gamma correction) is
+assumed. This interface works similar to Photoshop's
+"Image->Adjustments->Levels..."  "Input Levels" interface.</pp>
+
+<pp>
+Note that the parameter ordering changed from 'black/mid/white' to
+black/white/mid' after GraphicsMagick 1.3.49. This is an incompatible
+change but was already expected by MagickWand, and ImageMagick since
+August, 2003.</pp>
 
 </utils>
 
@@ -3474,6 +3480,13 @@ ordinary file (rather than pipe) then any truncated output file is
 removed.  This option may be used to assure that unexpectedly large
 files are not written.  This option may also be used to simulate what
 will happen if the disk is full.</pp>
+
+<pp>
+The number of profiles (binary or text blobs) which may be attached to
+an image may be limited by the <s>Profiles</s> limit. This limit may
+be encountered while reading a file format which supports attached
+profiles, or while associating a profile with an image using an
+API.</pp>
 
 <pp>
 The value argument is an absolute value, but may have standard binary
@@ -6229,7 +6242,7 @@ sub-command.</pp>
 <!-- ------------ --version ------------------------------------------ -->
 
 <utils apps=animate,batch,compare,composite,conjure,convert,display,gm,identify,import,mogrify,montage>
-<dopt>-version</opt>
+<dopt>--version</opt>
 
 <abs>print compact GNU-style GraphicsMagick version information</abs>
 

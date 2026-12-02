@@ -1275,7 +1275,9 @@ static void SetAttribute(pTHX_ struct PackageInfo *info,Image *image,
 
             clip_mask=SetupList(aTHX_ SvRV(sval),&info,(SV ***) NULL);
             for ( ; image; image=image->next)
-              SetImageClipMask(image,clip_mask);
+              if (SetImageClipMask(image,clip_mask) == MagickFail)
+                {
+                }
             return;
           }
         if (LocaleNCompare(attribute,"colormap",8) == 0)
@@ -1394,7 +1396,10 @@ static void SetAttribute(pTHX_ struct PackageInfo *info,Image *image,
             if (info)
               info->image_info->depth=SvIV(sval);
             for ( ; image; image=image->next)
-              SetImageDepth(image,SvIV(sval));
+              if (SetImageDepth(image,SvIV(sval)) == MagickFail)
+                {
+                  /* Error is reported via image */
+                }
             return;
           }
         if (LocaleCompare(attribute,"dispose") == 0)
@@ -1620,7 +1625,9 @@ static void SetAttribute(pTHX_ struct PackageInfo *info,Image *image,
 
                 GetExceptionInfo(&exception);
                 MagickFormatString(info->image_info->filename,sizeof(info->image_info->filename),"%.1024s:",SvPV(sval,na));
-                SetImageInfo(info->image_info,SETMAGICK_WRITE,&exception);
+                if (SetImageInfo(info->image_info,SETMAGICK_WRITE,&exception) == MagickFail)
+                  {
+                  }
                 if (*info->image_info->magick == '\0')
                   MagickError(OptionError,UnrecognizedImageFormat,
                               info->image_info->filename);
@@ -2730,7 +2737,9 @@ Average(ref)
     MagickFormatString(info->image_info->filename,sizeof(info->image_info->filename),"average-%.*s",MaxTextExtent-9,
       ((p=strrchr(image->filename,'/')) ? p+1 : image->filename));
     (void) MagickStrlCpy(image->filename,info->image_info->filename,sizeof(image->filename));
-    SetImageInfo(info->image_info,SETMAGICK_WRITE,&image->exception);
+    if (SetImageInfo(info->image_info,SETMAGICK_WRITE,&image->exception) == MagickFail)
+      {
+      }
     SvREFCNT_dec(MY_CXT.error_list);
     MY_CXT.error_jump=NULL;
     XSRETURN(1);
@@ -3340,7 +3349,9 @@ Flatten(ref)
     MagickFormatString(info->image_info->filename,sizeof(info->image_info->filename),"average-%.*s",MaxTextExtent-9,
       ((p=strrchr(image->filename,'/')) ? p+1 : image->filename));
     (void) MagickStrlCpy(image->filename,info->image_info->filename,sizeof(image->filename));
-    SetImageInfo(info->image_info,SETMAGICK_WRITE,&image->exception);
+    if (SetImageInfo(info->image_info,SETMAGICK_WRITE,&image->exception) == MagickFail)
+      {
+      }
     SvREFCNT_dec(MY_CXT.error_list);
     MY_CXT.error_jump=NULL;
     XSRETURN(1);
@@ -4513,7 +4524,9 @@ ImageToBlob(ref,...)
       (void) MagickStrlCpy(next->filename,filename,sizeof(next->filename));
       next->scene=scene++;
     }
-    SetImageInfo(package_info->image_info,SETMAGICK_WRITE,&image->exception);
+    if (SetImageInfo(package_info->image_info,SETMAGICK_WRITE,&image->exception) == MagickFail)
+      {
+      }
     EXTEND(sp,(long) GetImageListLength(image));
     GetExceptionInfo(&exception);
     for ( ; image; image=image->next)
@@ -5549,7 +5562,10 @@ Mogrify(ref,...)
                     *q;
 
                   if (!composite_image->matte)
-                    SetImageOpacity(composite_image,OpaqueOpacity);
+                    if (SetImageOpacity(composite_image,OpaqueOpacity) == MagickFail)
+                      {
+                        /* FIXME: Explicitly report error? */
+                      }
                   for (y=0; y < (long) composite_image->rows; y++)
                     {
                       q=GetImagePixels(composite_image,0,y,
@@ -5568,7 +5584,10 @@ Mogrify(ref,...)
               else
                 {
                   if (opacity != OpaqueOpacity)
-                    SetImageOpacity(composite_image,(unsigned int) opacity);
+                    if (SetImageOpacity(composite_image,(unsigned int) opacity) == MagickFail)
+                      {
+                        /* FIXME: Explicitly report error? */
+                      }
                 }
             }
           if (attribute_flag[9])
@@ -5620,7 +5639,10 @@ Mogrify(ref,...)
                   /* FIXME: Explicitly report error? */
                 }
               if (!composite_image->matte)
-                SetImageOpacity(composite_image,OpaqueOpacity);
+                if (SetImageOpacity(composite_image,OpaqueOpacity) == MagickFail)
+                  {
+                    /* FIXME: Explicitly report error? */
+                  }
               (void) CompositeImage(composite_image,CopyOpacityCompositeOp,
                 mask_image,0,0);
             }
@@ -5879,7 +5901,10 @@ Mogrify(ref,...)
           if (attribute_flag[3])
             opacity=argument_list[3].int_reference;
           if (!image->matte)
-            SetImageOpacity(image,OpaqueOpacity);
+            if (SetImageOpacity(image,OpaqueOpacity) == MagickFail)
+              {
+                /* FIXME: Explicitly report error? */
+              }
           (void) AcquireOnePixelByReference(image,&target,(long) (geometry.x % image->columns),
             (long) (geometry.y % image->rows),&exception);
           if (attribute_flag[4])
@@ -6286,21 +6311,26 @@ Mogrify(ref,...)
         }
         case 73:  /* Level */
         {
-          if (!attribute_flag[1])
-            argument_list[1].double_reference=0.0;
-          if (!attribute_flag[2])
-            argument_list[2].double_reference=1.0;
-          if (!attribute_flag[3])
-            argument_list[3].double_reference=MaxRGB;
-          if (!attribute_flag[0])
+          if (attribute_flag[0]) /* level */
             {
-              MagickFormatString(message,sizeof(message),"%g,%g,%g",
-                argument_list[1].double_reference,
-                argument_list[2].double_reference,
-                argument_list[3].double_reference);
-              argument_list[0].string_reference=message;
+              LevelImage(image,argument_list[0].string_reference);
             }
-          LevelImage(image,argument_list[0].string_reference);
+          else
+            {
+              double
+                black_point=0.0,
+                mid_point=1.0,
+                white_point=MaxRGBDouble;
+
+              if (attribute_flag[1]) /* "black-point" */
+                black_point=argument_list[1].double_reference;
+              if (attribute_flag[2]) /* "mid-point" */
+                mid_point=argument_list[2].double_reference;
+              if (attribute_flag[3]) /* "white-point" */
+                white_point=argument_list[3].double_reference;
+              (void) LevelImageChannel(image,AllChannels,
+                                       black_point, mid_point, white_point);
+            }
           break;
         }
         case 74:  /* Clip */
@@ -7105,7 +7135,9 @@ Mosaic(ref)
     SvREFCNT_dec(sv);
     info=GetPackageInfo(aTHX_ (void *) av,info);
     (void) MagickStrlCpy(image->filename,info->image_info->filename,sizeof(image->filename));
-    SetImageInfo(info->image_info,SETMAGICK_WRITE,&image->exception);
+    if (SetImageInfo(info->image_info,SETMAGICK_WRITE,&image->exception) == MagickFail)
+      {
+      }
     if (exception.severity != UndefinedException)
       CatchException(&exception);
     DestroyExceptionInfo(&exception);
@@ -8407,10 +8439,12 @@ Write(ref,...)
       (void) MagickStrlCpy(next->filename,filename,sizeof(next->filename));
       next->scene=scene++;
     }
-    (void) SetImageInfo(package_info->image_info,
-                        (SETMAGICK_WRITE |
-                         (!package_info->image_info->adjoin ? SETMAGICK_RECTIFY: 0U)),
-                        &image->exception);
+    if (SetImageInfo(package_info->image_info,
+                     (SETMAGICK_WRITE |
+                      (!package_info->image_info->adjoin ? SETMAGICK_RECTIFY: 0U)),
+                     &image->exception) == MagickFail)
+      {
+      }
     for (next=image; next; next=next->next)
     {
       (void) WriteImage(package_info->image_info,next);

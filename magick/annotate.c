@@ -1130,8 +1130,8 @@ static MagickPassFail RenderFreetype(Image *image,const DrawInfo *draw_info,
     origin;
 
   GlyphInfo
-    glyph = { 0 },
-    last_glyph = { 0 };
+    glyph,
+    last_glyph;
 
   Image
     *pattern = (Image *) NULL;
@@ -1180,6 +1180,9 @@ static MagickPassFail RenderFreetype(Image *image,const DrawInfo *draw_info,
 
   MagickPassFail
     status=MagickPass;
+
+  (void) memset(&glyph,0,sizeof(glyph));
+  (void) memset(&last_glyph,0,sizeof(last_glyph));
 
   if ((draw_info->font == (char *) NULL) ||
       (draw_info->font[0] == '\0') ||
@@ -1569,7 +1572,7 @@ static MagickPassFail RenderFreetype(Image *image,const DrawInfo *draw_info,
                           /*
                             Sync the one pixel
                           */
-                          if (SyncImagePixels(image) != MagickPass)
+                          if (SyncImagePixels(image) == MagickFail)
                             status=MagickFail;
                         }
                       else
@@ -1583,7 +1586,7 @@ static MagickPassFail RenderFreetype(Image *image,const DrawInfo *draw_info,
                     Sync the full span
                   */
                   if (active)
-                    if (SyncImagePixels(image) != MagickPass)
+                    if (SyncImagePixels(image) == MagickFail)
                       status=MagickFail;
                   if (status == MagickFail)
                     break;

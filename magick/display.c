@@ -3505,7 +3505,7 @@ static unsigned int MagickXColorEditImage(Display *display,
                           break;
                         for (x=0; x < (int) (*image)->columns; x++)
                           {
-                            if (FuzzyColorMatch(q,&target,(*image)->fuzz))
+                            if (FuzzyColorMatchInlined(q,&target,(*image)->fuzz))
                               {
                                 q->red=ScaleShortToQuantum(color.red);
                                 q->green=ScaleShortToQuantum(color.green);
@@ -3520,7 +3520,7 @@ static unsigned int MagickXColorEditImage(Display *display,
                 else
                   {
                     for (i=0; i < (int) (*image)->colors; i++)
-                      if (FuzzyColorMatch((*image)->colormap+i,&target,(*image)->fuzz))
+                      if (FuzzyColorMatchInlined((*image)->colormap+i,&target,(*image)->fuzz))
                         {
                           (*image)->colormap[i].red=ScaleShortToQuantum(color.red);
                           (*image)->colormap[i].green=
@@ -3528,7 +3528,7 @@ static unsigned int MagickXColorEditImage(Display *display,
                           (*image)->colormap[i].blue=
                             ScaleShortToQuantum(color.blue);
                         }
-                    (void) SyncImage(*image);
+                    status &= SyncImage(*image);
                   }
                 break;
               }
@@ -3578,7 +3578,7 @@ static unsigned int MagickXColorEditImage(Display *display,
                         q->blue=ScaleShortToQuantum(color.blue);
                         q++;
                       }
-                    if ((status &= SyncImagePixels(*image)) != MagickPass)
+                    if ((status &= SyncImagePixels(*image)) == MagickFail)
                       break;
                   }
                 break;
@@ -4108,7 +4108,7 @@ static unsigned int MagickXCompositeImage(Display *display,
       /*
         Create mattes for blending.
       */
-      SetImageOpacity(composite_image,OpaqueOpacity);
+      status &= SetImageOpacity(composite_image,OpaqueOpacity);
       opacity=(Quantum) (ScaleQuantumToChar(MaxRGB)-
                          ((long) ScaleQuantumToChar(MaxRGB)*blend)/100);
       status &= SetImageType(image,TrueColorMatteType);
@@ -5094,7 +5094,7 @@ static unsigned int MagickXCropImage(Display *display,MagickXResourceInfo *resou
           q->opacity=TransparentOpacity;
           q++;
         }
-      if ((status &= SyncImagePixels(image)) != MagickPass)
+      if ((status &= SyncImagePixels(image)) == MagickFail)
         break;
     }
   /*
@@ -9533,7 +9533,7 @@ static unsigned int MagickXMatteEditImage(Display *display,
                       break;
                     for (x=0; x < (int) (*image)->columns; x++)
                       {
-                        if (FuzzyColorMatch(q,&target,(*image)->fuzz))
+                        if (FuzzyColorMatchInlined(q,&target,(*image)->fuzz))
                           q->opacity=(Quantum) MagickAtoL(matte);
                         q++;
                       }
@@ -9701,7 +9701,9 @@ static Image *MagickXOpenImage(Display *display,MagickXResourceInfo *resource_in
   image_info=CloneImageInfo(resource_info->image_info);
   (void) strlcpy(image_info->filename,filename,MaxTextExtent);
   GetExceptionInfo(&exception);
-  (void) SetImageInfo(image_info,SETMAGICK_READ,&exception);
+  if (SetImageInfo(image_info,SETMAGICK_READ,&exception) == MagickFail)
+    {
+    }
   if (LocaleCompare(image_info->magick,"X") == 0)
     {
       char
@@ -11940,7 +11942,9 @@ static unsigned int MagickXSaveImage(Display *display,MagickXResourceInfo *resou
     }
   image_info=CloneImageInfo(resource_info->image_info);
   (void) strlcpy(image_info->filename,filename,MaxTextExtent);
-  (void) SetImageInfo(image_info,SETMAGICK_WRITE,&image->exception);
+  if (SetImageInfo(image_info,SETMAGICK_WRITE,&image->exception) == MagickFail)
+    {
+    }
   if ((LocaleCompare(image_info->magick,"JPEG") == 0) ||
       (LocaleCompare(image_info->magick,"JPG") == 0))
     {

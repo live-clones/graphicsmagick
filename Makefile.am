@@ -9,7 +9,7 @@
 #
 #
 
-.PHONY: www srpm rpm profile scan-build
+.PHONY: www srpm rpm profile scan-build-21
 
 # Don't require all the GNU mandated files
 # Use XZ_OPT (a environment variable) to tune xz compression levels (e.g. XZ_OPT=-8e)
@@ -478,6 +478,7 @@ GMMAGICKSYMBOLS=$(srcdir)/magick/symbols.h
 GMWANDSYMBOLS=$(srcdir)/wand/wand_symbols.h
 
 # Build symbols files to add 'gm' prefix to functions
+# This should only be used for a static build.
 gmsymbols:
 	$(srcdir)/scripts/gmsymbols.sh magick/.libs/libGraphicsMagick.a MAGICK > $(GMMAGICKSYMBOLS)
 	$(srcdir)/scripts/gmsymbols.sh wand/.libs/libGraphicsMagickWand.a MAGICK_WAND > $(GMWANDSYMBOLS)
@@ -491,20 +492,24 @@ release: distcheck
 	  sha256sum $${file} > $${file}.sum ; \
 	done
 
-# Run Clang analyzer on the project.
+# Run Clang analyzer on the project. It is recommended to configure
+# using the same Clang version as will be used for scan-build.
+#
+# https://clang.llvm.org/docs/ClangStaticAnalyzer.html
+#
 # In order for this to work, you must have first installed the 'clang'
 # and 'clang-tools' packages on your system.
 # The project should have been configured to use clang.
 #
-# The '-enable-checker
-# security.insecureAPI.DeprecatedOrUnsafeBufferHandling' option
-# deprecates the memcpy, memmove, memset, snprintf, sprintf, sscanf,
-# strncpy, vsnprintf, etc., ANSI C'11 "_s" functions, which GNU libc
-# did not implement and Microsoft's compiler has implemented
-# differently.  Don't bother trying to use it.
-#
-scan-build:
-	scan-build -k --html-title='GraphicsMagick scan-build' \
+# Ubuntu 22.04 LTS provides clang-11 to clang-15 (clang-15 default)
+# Ubuntu 24.04 LTS provides clang-14 to clang-20 (clang-18 default)
+# Ubuntu 26.04 LTS provides clang-17 to clang-22 (clang-21 default)
+
+scan-build-21:
+	scan-build-21 -k -v \
+	--html-title="$(PACKAGE_NAME)"' 'Q$(QuantumDepth)' scan-build' \
+	--use-cc /usr/bin/clang-21 \
+	--use-c++ /usr/bin/clang++-21 \
 	-maxloop 10000 \
 	-disable-checker deadcode.DeadStores \
 	-enable-checker security.insecureAPI.bcmp \
@@ -514,4 +519,48 @@ scan-build:
 	-enable-checker valist.CopyToSelf \
 	-enable-checker valist.Uninitialized \
 	-enable-checker valist.Unterminated \
-	--use-cc $(CC) $(MAKE) $(all) $(check_PROGRAMS)
+	-enable-checker cplusplus.ArrayDelete \
+	-enable-checker cplusplus.InnerPointer \
+	-enable-checker cplusplus.Move \
+	-enable-checker cplusplus.NewDelete \
+	-enable-checker cplusplus.NewDeleteLeaks \
+	-enable-checker cplusplus.PlacementNew \
+	-enable-checker cplusplus.SelfAssignment \
+	-enable-checker cplusplus.StringChecker \
+	-enable-checker cplusplus.PureVirtualCall \
+	-enable-checker nullability.NullReturnedFromNonnull \
+	-enable-checker optin.core.EnumCastOutOfRange \
+	-enable-checker optin.cplusplus.UninitializedObject \
+	-enable-checker optin.cplusplus.VirtualCall \
+	-disable-checker optin.performance.Padding \
+	-enable-checker optin.portability.UnixAPI \
+	-enable-checker optin.taint.GenericTaint \
+	-enable-checker optin.taint.TaintedAlloc \
+	-enable-checker optin.taint.TaintedDiv \
+	-enable-checker security.ArrayBound  \
+	-enable-checker security.cert.env.InvalidPtr \
+	-enable-checker security.FloatLoopCounter \
+	-enable-checker security.insecureAPI.UncheckedReturn \
+	-enable-checker security.insecureAPI.getpw \
+	-enable-checker security.insecureAPI.gets \
+	-enable-checker security.insecureAPI.mkstemp \
+	-enable-checker security.insecureAPI.mktemp \
+	-enable-checker security.insecureAPI.rand \
+	-enable-checker security.insecureAPI.vfork \
+	-enable-checker security.MmapWriteExec \
+	-enable-checker security.PointerSub \
+	-enable-checker security.PutenvStackArray \
+	-enable-checker security.SetgidSetuidOrder \
+	-enable-checker unix.API \
+	-enable-checker unix.Chroot \
+	-enable-checker unix.Errno \
+	-enable-checker unix.Malloc \
+	-enable-checker unix.MallocSizeof \
+	-enable-checker unix.MismatchedDeallocator \
+	-enable-checker unix.Vfork \
+	-enable-checker unix.cstring.BadSizeArg \
+	-enable-checker unix.cstring.NotNullTerminated \
+	-enable-checker unix.cstring.NullArg \
+	-enable-checker unix.StdCLibraryFunctions \
+	-enable-checker unix.Stream \
+	$(MAKE) $(all) $(check_PROGRAMS)

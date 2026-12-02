@@ -287,6 +287,8 @@ static unsigned int PNMIntegerOrComment(Image *image,const unsigned int base,Mag
             Implicitly extend existing comment attribute since comments
             can span multiple lines.
           */
+          (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                                "Comment: \"%s\"",comment);
           (void) SetImageAttribute(image,"comment",comment);
           MagickFreeResourceLimitedMemory(char *,comment);
           continue;
@@ -655,6 +657,12 @@ static Image *ReadPNMImage(const ImageInfo *image_info,ExceptionInfo *exception)
                 }
               else if (LocaleNCompare(keyword,"#",1) == 0)
                 {
+                  const ImageAttribute
+                    *comment_attr;
+
+                  MagickBool
+                    skip_comment_row = MagickFalse;
+
                   /* Skip leading white space */
                   do
                     {
@@ -683,9 +691,19 @@ static Image *ReadPNMImage(const ImageInfo *image_info,ExceptionInfo *exception)
                     Implicitly extend existing comment attribute since comments
                     can span multiple lines.
                   */
-                  (void) SetImageAttribute(image,"comment",keyword);
+                  if ((comment_attr=GetImageAttribute(image,"comment")) != (const ImageAttribute *) NULL)
+                    {
+                      /*
+                        If existing comment text length exceeds arbitrary limit,
+                        then do not accumulate any more comment text for this image.
+                      */
+                      if (comment_attr->length > MaxTextExtent*2)
+                        skip_comment_row = MagickTrue;
+                    }
                   (void) LogMagickEvent(CoderEvent,GetMagickModule(),
                                         "Comment: \"%s\"",keyword);
+                  if (!skip_comment_row)
+                    (void) SetImageAttribute(image,"comment",keyword);
                 }
               else
                 {
@@ -829,7 +847,7 @@ static Image *ReadPNMImage(const ImageInfo *image_info,ExceptionInfo *exception)
         if (image->scene >= (image_info->subimage+image_info->subrange-1))
           break;
 
-      if (CheckImagePixelLimits(image, exception) != MagickPass)
+      if (CheckImagePixelLimits(image, exception) == MagickFail)
         ThrowReaderException(ResourceLimitError,ImagePixelLimitExceeded,image);
 
       /*

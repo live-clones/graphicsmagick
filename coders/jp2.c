@@ -119,44 +119,122 @@ static unsigned int
   WriteJP2Image(const ImageInfo *,Image *);
 
 static MagickBool jasper_initialized=MagickFalse;
-static const char jasper_enc_options[][11] =
+
+typedef MagickPassFail (*JasperOptionValidator)(const char *name, const char *stropt);
+
+MagickPassFail JP2_validate_int(const char *name, const char *stropt);
+
+MagickPassFail JP2_validate_int(const char *name, const char *stropt)
+{
+  int value;
+  (void) name;
+  return MagickAtoIChk(stropt,&value);
+}
+
+static MagickPassFail JP2_validate_pint(const char *name, const char *stropt);
+
+static MagickPassFail JP2_validate_pint(const char *name, const char *stropt)
+{
+  int value;
+  MagickPassFail status;
+
+  (void) name;
+
+  status = MagickAtoIChk(stropt,&value);
+  if (status != MagickFail)
+    if (value <= 0)
+      status = MagickFail;
+
+  return status;
+}
+
+static MagickPassFail JP2_validate_pulonglong(const char *name, const char *stropt);
+
+static MagickPassFail JP2_validate_pulonglong(const char *name, const char *stropt)
+{
+  unsigned long long value;
+  (void) name;
+
+  return MagickAtoULLChk(stropt,&value);
+}
+
+static MagickPassFail JP2_validate_float(const char *name, const char *stropt);
+
+static MagickPassFail JP2_validate_float(const char *name, const char *stropt)
+{
+  double value;
+  (void) name;
+  return MagickAtoFChk(stropt,&value);
+}
+
+static MagickPassFail JP2_validate_flag(const char *name, const char *stropt);
+
+static MagickPassFail JP2_validate_flag(const char *name, const char *stropt)
+{
+  (void) name;
+  (void) stropt;
+  return MagickPass;
+}
+
+static MagickPassFail JP2_validate_none(const char *name, const char *stropt);
+
+static MagickPassFail JP2_validate_none(const char *name, const char *stropt)
+{
+  (void) name;
+  (void) stropt;
+  return MagickPass;
+}
+
+ /* Issue #783 JasPer 4.2.5 cblkwidth, cblkheight, prcwidth, and prcheight abort if <= 0 */
+typedef struct _jasper_enc_options_t
+{
+  const char *option_str;
+  JasperOptionValidator validator;
+} jasper_enc_options_t;
+static const jasper_enc_options_t jasper_enc_options[] =
   {
-    "cblkheight",
-    "cblkwidth",
-    "debug",
-    "eph",
-    "ilyrrates",
-    "imgareatlx",
-    "imgareatly",
-    "lazy",
-    "mode",
-    "nomct",
-    "numgbits",
-    "numrlvls",
-    "prcheight",
-    "prcwidth",
-    "prg",
-    "pterm",
-    "rate",
-    "resetprob",
-    "segsym",
-    "sop",
-    "termall",
-    "tilegrdtlx",
-    "tilegrdtly",
-    "tileheight",
-    "tilewidth",
-    "vcausal"
+    { "cblkheight", JP2_validate_pint }, /* OPT_CBLKHEIGHT (positive integer) */
+    { "cblkwidth", JP2_validate_pint }, /* OPT_CBLKWIDTH (positive integer) */
+    { "debug", JP2_validate_int }, /* OPT_DEBUG (integer) */
+    { "eph", JP2_validate_flag }, /* OPT_EPH (flag) */
+    { "ilyrrates", JP2_validate_none }, /* OPT_ILYRRATES (float?) */
+    { "imgareatlx", JP2_validate_int }, /* OPT_IMGAREAOFFX (integer) */
+    { "imgareatly", JP2_validate_int }, /* OPT_IMGAREAOFFY (integer) */
+    { "lazy", JP2_validate_flag }, /* OPT_LAZY (flag) */
+    { "mode", JP2_validate_pint }, /* OPT_MODE (jas_taginfos_lookup(modetab,... */
+    { "nomct", JP2_validate_flag }, /* OPT_NOMCT (flag)*/
+    { "numgbits", JP2_validate_pint }, /* OPT_NUMGBITS (positive integer) */
+    { "numrlvls", JP2_validate_pint }, /* OPT_MAXRLVLS (positive integer <= JPC_MAXRLVLS(33)) JPC_MAXRLVLS defined in pc/jpc_cs.h */
+    { "prcheight", JP2_validate_pint }, /* OPT_PRCHEIGHT (positive integer) */
+    { "prcwidth", JP2_validate_pint }, /* OPT_PRCWIDTH (positive integer) */
+    { "prg", JP2_validate_none }, /* OPT_PRG (jas_taginfos_lookup(prgordtab,...) */
+    { "pterm", JP2_validate_flag }, /* OPT_PTERM (flag) */
+    { "rate", JP2_validate_float }, /* OPT_RATE (float?) Needs to pass ratestrtosize() in jpc/jpc_enc.c */
+    { "resetprob", JP2_validate_flag }, /* OPT_RESET (flag) */
+    { "segsym", JP2_validate_flag }, /* OPT_SEGSYM (flag) */
+    { "sop", JP2_validate_flag }, /* OPT_SOP (flag) */
+    { "termall", JP2_validate_flag }, /* OPT_TERMALL (flag) */
+    { "tilegrdtlx", JP2_validate_int }, /* OPT_TILEGRDOFFX (integer) */
+    { "tilegrdtly", JP2_validate_int }, /* OPT_TILEGRDOFFY (integer) */
+    { "tileheight", JP2_validate_pint }, /* OPT_TILEHEIGHT (positive integer) */
+    { "tilewidth", JP2_validate_pint }, /* OPT_TILEWIDTH (positive integer) */
+    { "vcausal", JP2_validate_flag } /* OPT_VCAUSAL (flag) */
+    /* "_jp2overhead", OPT_JP2OVERHEAD (integer) */
   };
 
-static const char jasper_dec_options[][12] =
+typedef struct _jasper_dec_options_t
+{
+  const char *option_str;
+  JasperOptionValidator validator;
+} jasper_dec_options_t;
+static const jasper_dec_options_t jasper_dec_options[] =
   {
-    "allow_trunc",
-    "debug",
-    "max_samples",
-    "maxlyrs",
-    "maxpkts",
-    "version"
+    { "allow_trunc", JP2_validate_int },
+    { "debug", JP2_validate_int },
+    { "max_samples", JP2_validate_pulonglong },
+    { "maxlyrs", JP2_validate_pint },
+    { "maxpkts", JP2_validate_pint },
+    { "version", JP2_validate_none }
   };
 
 
@@ -692,7 +770,7 @@ static Image *ReadJP2Image(const ImageInfo *image_info,
   /*
     Initialize Jasper
   */
-  if (initialize_jasper(exception) != MagickPass)
+  if (initialize_jasper(exception) == MagickFail)
     {
       return (Image *) NULL;
     }
@@ -818,14 +896,29 @@ static Image *ReadJP2Image(const ImageInfo *image_info,
 
     for (i=0; i < ArraySize(jasper_dec_options); i++)
       {
+        const jasper_dec_options_t
+          *dec_options = &jasper_dec_options[i];
+
         const char
-          *option = jasper_dec_options[i];
+          *option = dec_options->option_str;
+
+        const JasperOptionValidator validator = dec_options->validator;
 
         const char
           *value;
 
         if ((value=AccessDefinition(image_info,"jp2",option)) != NULL)
           {
+            (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                                  "JP2 argument [%s] for [\"%s\"]", value, option);
+            if (validator(option,value) == MagickFail)
+              {
+                // Illegal argument [value] for [option]
+                (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                                      "Illegal argument [%s] for [\"%s\"]", value, option);
+                ThrowJP2ReaderException(OptionError,InvalidValue,image);
+              }
+
             MagickFormatString(option_keyval,sizeof(option_keyval),"%s=%.1024s ",option,value);
             ConcatenateString(&options,option_keyval);
 
@@ -1053,7 +1146,7 @@ static Image *ReadJP2Image(const ImageInfo *image_info,
       return(image);
     }
 
-  if (CheckImagePixelLimits(image, exception) != MagickPass)
+  if (CheckImagePixelLimits(image, exception) == MagickFail)
     ThrowJP2ReaderException(ResourceLimitError,ImagePixelLimitExceeded,image);
 
   /*
@@ -1451,7 +1544,7 @@ WriteJP2Image(const ImageInfo *image_info,Image *image)
   /*
     Initialize Jasper
   */
-  if (initialize_jasper(&image->exception) != MagickPass)
+  if (initialize_jasper(&image->exception) == MagickFail)
     {
       return MagickFail;
     }
@@ -1484,7 +1577,7 @@ WriteJP2Image(const ImageInfo *image_info,Image *image)
     Ensure that image is in RGB space.
   */
   if (TransformColorspace(image,RGBColorspace) == MagickFail)
-      ThrowWriterException(CoderError,UnableToTransformColorspace,image);
+    ThrowWriterException(CoderError,UnableToTransformColorspace,image);
 
   /*
     PGX format requires a grayscale representation
@@ -1515,14 +1608,30 @@ WriteJP2Image(const ImageInfo *image_info,Image *image)
 
     for (i=0; i < ArraySize(jasper_enc_options); i++)
       {
+        const jasper_enc_options_t
+          *enc_options = &jasper_enc_options[i];
+
         const char
-          *option = jasper_enc_options[i];
+          *option = enc_options->option_str;
+
+        const JasperOptionValidator validator = enc_options->validator;
 
         const char
           *value;
 
+        /* Issue #783 JasPer 4.2.5 cblkwidth, cblkheight, prcwidth, and prcheight abort if <= 0 */
         if ((value=AccessDefinition(image_info,"jp2",option)) != NULL)
           {
+            (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                                  "JP2 argument [%s] for [\"%s\"]", value, option);
+            if (validator(option,value) == MagickFail)
+              {
+                // Illegal argument [value] for [option]
+                (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                                      "Illegal argument [%s] for [\"%s\"]", value, option);
+                ThrowJP2WriterException(OptionError,InvalidValue,image);
+              }
+
             if (LocaleCompare(option,"rate") == 0)
               {
                 /*
@@ -1531,13 +1640,19 @@ WriteJP2Image(const ImageInfo *image_info,Image *image)
                   provides lossless compression if rate was not specified
                   at all.  Support lossless compression as documented.
                 */
-                const double rate=atof(value);
-
-                rate_specified=MagickTrue;
-                if (rate < 1.0-MagickEpsilon)
+                double rate;
+                if (MagickAtoFChk(value,&rate) != MagickFail)
                   {
-                    MagickFormatString(option_keyval,sizeof(option_keyval),"%s=%.1024s ",option,value);
-                    ConcatenateString(&options,option_keyval);
+                    rate_specified=MagickTrue;
+                    if (rate < 1.0-MagickEpsilon)
+                      {
+                        MagickFormatString(option_keyval,sizeof(option_keyval),"%s=%.1024s ",option,value);
+                        ConcatenateString(&options,option_keyval);
+                      }
+                  }
+                else
+                  {
+                    ThrowJP2WriterException(OptionError,InvalidValue,image);
                   }
               }
             else
@@ -1547,7 +1662,11 @@ WriteJP2Image(const ImageInfo *image_info,Image *image)
 
                 /* Setting debug mode seems to require extra assistance */
                 if (LocaleCompare(option,"debug") == 0)
-                  jas_setdbglevel(atoi(value));
+                  {
+                    int int_value;
+                    if (MagickAtoIChk(value,&int_value) != MagickFail)
+                      jas_setdbglevel(int_value);
+                  }
               }
           }
       }
@@ -1569,22 +1688,22 @@ WriteJP2Image(const ImageInfo *image_info,Image *image)
     ThrowJP2WriterException(DelegateError,UnableToCreateImage,image);
 
   for (component=0; component < number_components; component++)
-  {
-    (void) memset((void *)&component_info,0,sizeof(jas_image_cmptparm_t));
-    component_info.tlx=0; /* top left x ordinate */
-    component_info.tly=0; /* top left y ordinate */
-    component_info.hstep=1; /* horizontal pixels per step */
-    component_info.vstep=1; /* vertical pixels per step */
-    component_info.width=(unsigned int) image->columns;
-    component_info.height=(unsigned int) image->rows;
-    component_info.prec=(unsigned int) Max(2,Min(image->depth,16)); /* bits in range */
-    component_info.sgnd = false;  /* range is signed value? */
+    {
+      (void) memset((void *)&component_info,0,sizeof(jas_image_cmptparm_t));
+      component_info.tlx=0; /* top left x ordinate */
+      component_info.tly=0; /* top left y ordinate */
+      component_info.hstep=1; /* horizontal pixels per step */
+      component_info.vstep=1; /* vertical pixels per step */
+      component_info.width=(unsigned int) image->columns;
+      component_info.height=(unsigned int) image->rows;
+      component_info.prec=(unsigned int) Max(2,Min(image->depth,16)); /* bits in range */
+      component_info.sgnd = false;  /* range is signed value? */
 
-    if (jas_image_addcmpt(jp2_image, component,&component_info)) {
-      jas_image_destroy(jp2_image);
-      ThrowJP2WriterException(DelegateError,UnableToCreateImageComponent,image);
+      if (jas_image_addcmpt(jp2_image, component,&component_info)) {
+        jas_image_destroy(jp2_image);
+        ThrowJP2WriterException(DelegateError,UnableToCreateImageComponent,image);
+      }
     }
-  }
 
   /*
     Allocate and compute LUT.
@@ -1607,7 +1726,7 @@ WriteJP2Image(const ImageInfo *image_info,Image *image)
     max_value=MaxValueGivenBits(component_info.prec);
     scale_to_component=max_value/MaxRGBDouble;
     for(i=0; i <= MaxMap; i++)
-        lut[i]=scale_to_component*i+0.5;
+      lut[i]=scale_to_component*i+0.5;
   }
 
   if (number_components == 1)
@@ -1617,12 +1736,12 @@ WriteJP2Image(const ImageInfo *image_info,Image *image)
          JAS_CLRSPC_GENGRAY */
       /* sRGB Grayscale */
       (void) LogMagickEvent(CoderEvent,GetMagickModule(),
-        "Setting SGRAY colorspace");
+                            "Setting SGRAY colorspace");
       jas_image_setclrspc(jp2_image, JAS_CLRSPC_SGRAY);
       (void) LogMagickEvent(CoderEvent,GetMagickModule(),
-        "Setting GRAY channel to channel 0");
+                            "Setting GRAY channel to channel 0");
       jas_image_setcmpttype(jp2_image,0,
-        JAS_IMAGE_CT_COLOR(JAS_CLRSPC_CHANIND_GRAY_Y));
+                            JAS_IMAGE_CT_COLOR(JAS_CLRSPC_CHANIND_GRAY_Y));
     }
   else
     {
@@ -1632,26 +1751,26 @@ WriteJP2Image(const ImageInfo *image_info,Image *image)
 
       /* sRGB */
       (void) LogMagickEvent(CoderEvent,GetMagickModule(),
-        "Setting SRGB colorspace");
+                            "Setting SRGB colorspace");
       jas_image_setclrspc(jp2_image, JAS_CLRSPC_SRGB);
       (void) LogMagickEvent(CoderEvent,GetMagickModule(),
-        "Setting RED channel to channel 0");
+                            "Setting RED channel to channel 0");
       jas_image_setcmpttype(jp2_image,0,
-        JAS_IMAGE_CT_COLOR(JAS_CLRSPC_CHANIND_RGB_R));
+                            JAS_IMAGE_CT_COLOR(JAS_CLRSPC_CHANIND_RGB_R));
       (void) LogMagickEvent(CoderEvent,GetMagickModule(),
-        "Setting GREEN channel to channel 1");
+                            "Setting GREEN channel to channel 1");
       jas_image_setcmpttype(jp2_image,1,
-        JAS_IMAGE_CT_COLOR(JAS_CLRSPC_CHANIND_RGB_G));
+                            JAS_IMAGE_CT_COLOR(JAS_CLRSPC_CHANIND_RGB_G));
       (void) LogMagickEvent(CoderEvent,GetMagickModule(),
-        "Setting BLUE channel to channel 2");
+                            "Setting BLUE channel to channel 2");
       jas_image_setcmpttype(jp2_image,2,
-        JAS_IMAGE_CT_COLOR(JAS_CLRSPC_CHANIND_RGB_B));
+                            JAS_IMAGE_CT_COLOR(JAS_CLRSPC_CHANIND_RGB_B));
       if (number_components == 4 )
         {
           (void) LogMagickEvent(CoderEvent,GetMagickModule(),
-            "Setting OPACITY channel to channel 3");
+                                "Setting OPACITY channel to channel 3");
           jas_image_setcmpttype(jp2_image,3,
-            JAS_IMAGE_CT_COLOR(JAS_IMAGE_CT_OPACITY));
+                                JAS_IMAGE_CT_COLOR(JAS_IMAGE_CT_OPACITY));
         }
     }
   /*
@@ -1666,47 +1785,47 @@ WriteJP2Image(const ImageInfo *image_info,Image *image)
     }
 
   for (y=0; y < (long) image->rows; y++)
-  {
-    p=AcquireImagePixels(image,0,y,image->columns,1,&image->exception);
-    if (p == (const PixelPacket *) NULL)
-      break;
-    if (number_components == 1)
-      {
-        for (x=0; x < (long) image->columns; x++)
-          jas_matrix_setv(jp2_pixels,x,lut[ScaleQuantumToMap(PixelIntensityToQuantum(&p[x]))]);
-        (void) jas_image_writecmpt(jp2_image,0,0,(unsigned int) y,
-                                   (unsigned int) image->columns,1,jp2_pixels);
-      }
-    else
-      {
-        for (x=0; x < (long) image->columns; x++)
-          jas_matrix_setv(jp2_pixels,x,lut[ScaleQuantumToMap(p[x].red)]);
-        (void) jas_image_writecmpt(jp2_image,0,0,(unsigned int) y,
-                                   (unsigned int) image->columns,1,jp2_pixels);
-
-        for (x=0; x < (long) image->columns; x++)
-          jas_matrix_setv(jp2_pixels,x,lut[ScaleQuantumToMap(p[x].green)]);
-        (void) jas_image_writecmpt(jp2_image,1,0,(unsigned int) y,
-                                   (unsigned int) image->columns,1,jp2_pixels);
-
-        for (x=0; x < (long) image->columns; x++)
-          jas_matrix_setv(jp2_pixels,x,lut[ScaleQuantumToMap(p[x].blue)]);
-        (void) jas_image_writecmpt(jp2_image,2,0,(unsigned int) y,
-                                   (unsigned int) image->columns,1,jp2_pixels);
-
-        if (number_components > 3)
+    {
+      p=AcquireImagePixels(image,0,y,image->columns,1,&image->exception);
+      if (p == (const PixelPacket *) NULL)
+        break;
+      if (number_components == 1)
+        {
           for (x=0; x < (long) image->columns; x++)
-            jas_matrix_setv(jp2_pixels,x,lut[ScaleQuantumToMap(MaxRGB-p[x].opacity)]);
-        (void) jas_image_writecmpt(jp2_image,3,0,(unsigned int) y,
-                                   (unsigned int) image->columns,1,jp2_pixels);
-      }
-    if (image->previous == (Image *) NULL)
-      if (QuantumTick(y,image->rows))
-        if (!MagickMonitorFormatted(y,image->rows,&image->exception,
-                                    SaveImageText,image->filename,
-                                    image->columns,image->rows))
-          break;
-  }
+            jas_matrix_setv(jp2_pixels,x,lut[ScaleQuantumToMap(PixelIntensityToQuantum(&p[x]))]);
+          (void) jas_image_writecmpt(jp2_image,0,0,(unsigned int) y,
+                                     (unsigned int) image->columns,1,jp2_pixels);
+        }
+      else
+        {
+          for (x=0; x < (long) image->columns; x++)
+            jas_matrix_setv(jp2_pixels,x,lut[ScaleQuantumToMap(p[x].red)]);
+          (void) jas_image_writecmpt(jp2_image,0,0,(unsigned int) y,
+                                     (unsigned int) image->columns,1,jp2_pixels);
+
+          for (x=0; x < (long) image->columns; x++)
+            jas_matrix_setv(jp2_pixels,x,lut[ScaleQuantumToMap(p[x].green)]);
+          (void) jas_image_writecmpt(jp2_image,1,0,(unsigned int) y,
+                                     (unsigned int) image->columns,1,jp2_pixels);
+
+          for (x=0; x < (long) image->columns; x++)
+            jas_matrix_setv(jp2_pixels,x,lut[ScaleQuantumToMap(p[x].blue)]);
+          (void) jas_image_writecmpt(jp2_image,2,0,(unsigned int) y,
+                                     (unsigned int) image->columns,1,jp2_pixels);
+
+          if (number_components > 3)
+            for (x=0; x < (long) image->columns; x++)
+              jas_matrix_setv(jp2_pixels,x,lut[ScaleQuantumToMap(MaxRGB-p[x].opacity)]);
+          (void) jas_image_writecmpt(jp2_image,3,0,(unsigned int) y,
+                                     (unsigned int) image->columns,1,jp2_pixels);
+        }
+      if (image->previous == (Image *) NULL)
+        if (QuantumTick(y,image->rows))
+          if (!MagickMonitorFormatted(y,image->rows,&image->exception,
+                                      SaveImageText,image->filename,
+                                      image->columns,image->rows))
+            break;
+    }
   (void) strlcpy(magick,image_info->magick,MaxTextExtent);
   /*
     J2C is an alias for JPC but Jasper only supports "JPC".
@@ -1753,13 +1872,13 @@ WriteJP2Image(const ImageInfo *image_info,Image *image)
           ConcatenateString(&options,option_keyval);
         }
       (void) LogMagickEvent(CoderEvent,GetMagickModule(),
-        "Compression rate: %g (%3.2f:1)",rate,1.0/rate);
+                            "Compression rate: %g (%3.2f:1)",rate,1.0/rate);
     }
 
 
   if (options)
     (void) LogMagickEvent(CoderEvent,GetMagickModule(),
-       "Jasper options: \"%s\"", options);
+                          "Jasper options: \"%s\"", options);
 
   (void) LogMagickEvent(CoderEvent,GetMagickModule(),"Encoding image");
   status=jas_image_encode(jp2_image,jp2_stream,format,options);

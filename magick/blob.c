@@ -759,7 +759,14 @@ MagickExport Image *BlobToImage(const ImageInfo *image_info,const void *blob,
     not provided.
   */
   if (clone_info->magick[0] == '\0')
-    (void) SetImageInfo(clone_info,SETMAGICK_READ,exception);
+    if (SetImageInfo(clone_info,SETMAGICK_READ,exception) == MagickFail)
+      {
+        ThrowException(exception,BlobError,UnableToDeduceImageFormat,clone_info->filename);
+        DestroyImageInfo(clone_info);
+        (void) LogMagickEvent(BlobEvent,GetMagickModule(),
+                              "Leaving BlobToImage");
+        return((Image *) NULL);
+      }
   (void) LogMagickEvent(BlobEvent,GetMagickModule(),
                         "Blob magick=\"%s\"", clone_info->magick);
   if (clone_info->magick[0] == '\0')
@@ -1463,6 +1470,8 @@ MagickExport int EOFBlob(const Image *image)
 %  must be freed by the user in a matter compatible with MagickMalloc()
 %  (e.g. via MagickFree()).
 %
+%  There is currently no limit on the input file length!
+%
 %  The format of the FileToBlob method is:
 %
 %      void *FileToBlob(const char *filename,size_t *length,
@@ -1475,8 +1484,8 @@ MagickExport int EOFBlob(const Image *image)
 %
 %    o filename: The filename.
 %
-%    o length: This pointer to a size_t integer sets the initial length of the
-%      blob.  On return, it reflects the actual length of the blob.
+%    o length: On return, this pointer is updated with the length
+%      of the blob.
 %
 %    o exception: Return any errors or warnings in this structure.
 %
@@ -1537,7 +1546,8 @@ MagickExport void *FileToBlob(const char *filename,size_t *length,
           if ((offset=MagickFtell(file)) != -1)
             {
               *length=(size_t) offset;
-              if ((magick_off_t) *length == offset)
+              /* FIXME: A "large" file can cause almost unbounded memory allocations! */
+              if (((magick_off_t) *length == offset) && (*length < SIZE_MAX))
                 {
                   /* Restore position to beginning of file */
                   if (MagickFseek(file,0L,SEEK_SET) != -1)
@@ -1550,6 +1560,10 @@ MagickExport void *FileToBlob(const char *filename,size_t *length,
                           if (fread(blob,1,*length,file) == *length)
                             {
                               /* Add terminating null byte */
+#if defined(__clang_analyzer__) && (__clang_major__ >= 18)
+                              /* https://github.com/llvm/llvm-project/issues/167887 */
+                              [[clang::suppress]]
+#endif /* if defined(__clang_analyzer__) */
                               blob[*length]='\0';
                             }
                           else
@@ -1930,6 +1944,8 @@ MagickExport MagickBool GetBlobTemporary(const Image *image)
 %
 %  GetConfigureBlob() returns the specified configure file as a blob.
 %
+%  There is currently no limit on the input file length!
+%
 %  The format of the GetConfigureBlob method is:
 %
 %      void *GetConfigureBlob(const char *filename,char *path,
@@ -1941,8 +1957,8 @@ MagickExport MagickBool GetBlobTemporary(const Image *image)
 %
 %    o path: return the full path information of the configure file.
 %
-%    o length: This pointer to a size_t integer sets the initial length of the
-%      blob.  On return, it reflects the actual length of the blob.
+%    o length: On return, this pointer is updated with the length
+%      of the blob.
 %
 %    o exception: Return any errors or warnings in this structure.
 %
@@ -2193,6 +2209,9 @@ MagickExport void *GetConfigureBlob(const char *filename,char *path,
       FILE
         *file;
 
+      long
+        file_length;
+
       MagickFormatString(test_path,sizeof(test_path),"%.1024s%.256s",
                          (const char *)MagickMapDereferenceIterator(path_map_iterator,0),
                          filename);
@@ -2204,15 +2223,26 @@ MagickExport void *GetConfigureBlob(const char *filename,char *path,
             (void) LogMagickEvent(ConfigureEvent,GetMagickModule(),
                                   "Found: %.1024s",test_path);
           (void) strlcpy(path,test_path,MaxTextExtent);
-          (void) MagickFseek(file,0L,SEEK_END);
-          *length=MagickFtell(file); /* FIXME: ftell returns long, but size_t may be unsigned */
-          if (*length > 0)
+          *length=0;
+          if (MagickFseek(file,0L,SEEK_END) == 0)
             {
-              (void) MagickFseek(file,0L,SEEK_SET);
-              blob=MagickAllocateMemory(unsigned char *,(*length)+1);
+              file_length = MagickFtell(file);
+              if (file_length > 0)
+                *length=(size_t) file_length;
+              if (MagickFseek(file,0L,SEEK_SET) != 0)
+                *length=0;
+            }
+          /* FIXME: A "large" file can cause almost unbounded memory allocations! */
+          if ((*length > 0) && (*length < SIZE_MAX))
+            {
+              blob=MagickAllocateMemory(unsigned char *,(*length)+1UL);
               if (blob)
                 {
                   *length=fread((void  *)blob, 1, *length, file);
+#if defined(__clang_analyzer__) && (__clang_major__ >= 18)
+                  /* https://github.com/llvm/llvm-project/issues/167887 */
+                  [[clang::suppress]]
+#endif /* if defined(__clang_analyzer__) */
                   blob[*length]='\0';
                 }
             }
@@ -3425,6 +3455,8 @@ MagickExport size_t ReadBlob(Image *image,const size_t req_length,void *data)
         int
           bz_count = 0;
 
+        if (blob->status != 0)
+          break;
         for (i=0; i < length; i+=bz_count)
           {
             size_t

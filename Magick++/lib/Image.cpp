@@ -916,7 +916,8 @@ void Magick::Image::equalize ( void )
 void Magick::Image::erase ( void )
 {
   modifyImage();
-  SetImage( image(), OpaqueOpacity );
+  if (SetImage( image(), OpaqueOpacity ) == MagickFail)
+    {};
   throwImageException();
 }
 
@@ -1217,12 +1218,8 @@ void Magick::Image::level ( const double black_point,
                             const double mid_point )
 {
   modifyImage();
-  std::ostringstream levels;
-  levels << std::fixed
-         << black_point << ','
-         << mid_point << ','
-         << white_point;
-  (void) LevelImage( image(), levels.str().c_str() );
+  (void) LevelImageChannel(image(),Magick::AllChannels,
+                           black_point,mid_point,white_point);
   throwImageException();
 }
 
@@ -1382,7 +1379,11 @@ void Magick::Image::oilPaint ( const double radius_ )
 void Magick::Image::opacity ( const unsigned int opacity_ )
 {
   modifyImage();
-  SetImageOpacity( image(), opacity_ );
+  if (SetImageOpacity( image(), opacity_ ) == MagickFail)
+    {
+      // Handled below
+    }
+  throwImageException();
 }
 
 // Change the color of an opaque pixel to the pen color.
@@ -2496,13 +2497,20 @@ void Magick::Image::clipMask ( const Magick::Image & clipMask_ )
   if( clipMask_.isValid() )
     {
       // Set clip mask
-      SetImageClipMask( image(), clipMask_.constImage() );
+      if (SetImageClipMask( image(), clipMask_.constImage()) == MagickFail)
+        {
+          // throwImageException() below will report via exception
+        }
     }
   else
     {
       // Unset existing clip mask
-      SetImageClipMask( image(), 0 );
+      if (SetImageClipMask( image(), 0 ) == MagickFail)
+        {
+          // throwImageException() will report via exception
+        }
     }
+  throwImageException();
 }
 Magick::Image Magick::Image::clipMask ( void  ) const
 {
@@ -3199,9 +3207,13 @@ void Magick::Image::matte ( const bool matteFlag_ )
   // desired, then set the matte channel to opaque.
   if ((matteFlag_ && !constImage()->matte) ||
       (constImage()->matte && !matteFlag_))
-    SetImageOpacity(image(),OpaqueOpacity);
+    if (SetImageOpacity(image(),OpaqueOpacity) == MagickFail)
+      {
+        // Handled below
+      }
 
   image()->matte = matteFlag_;
+  throwImageException();
 }
 bool Magick::Image::matte ( void ) const
 {
@@ -3245,8 +3257,12 @@ double Magick::Image::meanErrorPerPixel ( void ) const
 void Magick::Image::modulusDepth ( const unsigned int depth_ )
 {
   modifyImage();
-  SetImageDepth( image(), depth_ );
+  if (SetImageDepth( image(), depth_ ) == MagickFail)
+    {
+      // throwImageException() below will report via exception
+    }
   options()->depth( depth_ );
+  throwImageException();
 }
 unsigned int Magick::Image::modulusDepth ( void ) const
 {
