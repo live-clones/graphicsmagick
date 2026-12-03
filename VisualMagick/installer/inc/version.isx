@@ -10,5 +10,5 @@
 
 #define public MagickPackageName "GraphicsMagick"
 #define public MagickPackageVersion "1.4"
-#define public MagickPackageVersionAddendum ".020261202"
-#define public MagickPackageReleaseDate "snapshot-20261202"
+#define public MagickPackageVersionAddendum ".020261203"
+#define public MagickPackageReleaseDate "snapshot-20261203"

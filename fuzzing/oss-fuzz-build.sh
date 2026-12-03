@@ -523,8 +523,8 @@ then
                           LDFLAGS="${LDFLAGS:-} -L${WORK}/lib" \
                           --disable-contrib \
                           --disable-ld-version-script \
-                          --disable-old-jpeg \
-                          --disable-jbig \
+                          --enable-old-jpeg \
+                          --enable-jbig \
                           --disable-shared \
                           --disable-silent-rules \
                           --disable-tests \
