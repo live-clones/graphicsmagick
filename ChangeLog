@@ -1,3 +1,8 @@
+2026-12-04  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
+
+        * magick/render.c (DrawImage): Be more expeditious at quitting
+        after an error has already occured.
+
 2026-12-03  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
         * fuzzing/oss-fuzz-build.sh: Enable old-jpeg and jbig in the

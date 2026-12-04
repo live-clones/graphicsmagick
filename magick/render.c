@@ -5237,6 +5237,8 @@ DrawImage(Image *image,const DrawInfo *draw_info)
         case PathPrimitive:
           {
             size_t number_coordinates=0;
+            if (status == MagickFail)
+              break;
             PIMgr.StoreStartingAt=j;
             if ((status &= TracePath(image,&PIMgr,token, &number_coordinates)) == MagickFail)
               {
@@ -5350,7 +5352,8 @@ DrawImage(Image *image,const DrawInfo *draw_info)
         }
       if (graphic_context[n]->render)
         {
-          if ((n != 0) && (graphic_context[n]->extra->clip_path != (char *) NULL) &&
+          if ((status != MagickFail) &&
+              (n != 0) && (graphic_context[n]->extra->clip_path != (char *) NULL) &&
               (LocaleCompare(graphic_context[n]->extra->clip_path,
                              graphic_context[n-1]->extra->clip_path) != 0))
             if ((status &= DrawClipPath(image,graphic_context[n],
@@ -5358,24 +5361,28 @@ DrawImage(Image *image,const DrawInfo *draw_info)
               {
                 LogMagickEvent(RenderEvent,GetMagickModule(),"Quit with error");
               }
-          if ((n != 0) && (graphic_context[n]->extra->composite_path != (char *) NULL) &&
+          if ((status != MagickFail) &&
+              (n != 0) && (graphic_context[n]->extra->composite_path != (char *) NULL) &&
               (LocaleCompare(graphic_context[n]->extra->composite_path,
                              graphic_context[n-1]->extra->composite_path) != 0))
             {
-              if ((status &= DrawCompositeMask(image,graphic_context[n],
+              if ((status != MagickFail) &&
+                  (status &= DrawCompositeMask(image,graphic_context[n],
                                                graphic_context[n]->extra->composite_path)) == MagickFail)
                 {
                   LogMagickEvent(RenderEvent,GetMagickModule(),"Quit with error");
                 }
             }
-          if ((status &= DrawPrimitive(image,graphic_context[n],primitive_info)) == MagickFail)
+          if ((status != MagickFail) &&
+              (status &= DrawPrimitive(image,graphic_context[n],primitive_info)) == MagickFail)
             {
               LogMagickEvent(RenderEvent,GetMagickModule(),"Quit with error");
             }
         }
       if (primitive_info->text != (char *) NULL)
         MagickFreeMemory(primitive_info->text);
-      if ((status &= MagickMonitorFormatted(q-primitive,
+      if ((status != MagickFail) &&
+          (status &= MagickMonitorFormatted(q-primitive,
                                             (magick_uint64_t) primitive_extent,
                                             &image->exception,
                                             RenderImageText,image->filename)) == MagickFail)
