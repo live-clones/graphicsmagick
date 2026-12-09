@@ -486,6 +486,9 @@ then
               -DBUILD_CODEC=OFF \
               -DBUILD_SHARED_LIBS=OFF \
               -DBUILD_STATIC_LIBS=ON \
+              -Dhardening:BOOL=OFF \
+              -Dtiff-tools:BOOL=OFF \
+              -Dtiff-tests:BOOL=OFF \
               "${OPENJPEG_SRC}"
         make clean
         make -j"$(nproc)"
@@ -528,6 +531,7 @@ then
                           --disable-shared \
                           --disable-silent-rules \
                           --disable-tests \
+                          --disable-hardening \
                           --enable-static \
                           --enable-tools \
                           --prefix="${WORK}" \
