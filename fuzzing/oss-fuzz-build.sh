@@ -528,6 +528,8 @@ then
                           --disable-ld-version-script \
                           --enable-old-jpeg \
                           --enable-jbig \
+                          --disable-docs \
+                          --disable-contrib \
                           --disable-shared \
                           --disable-silent-rules \
                           --disable-tests \

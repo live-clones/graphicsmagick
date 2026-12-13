@@ -1,3 +1,15 @@
+2026-12-13  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
+
+        * magick/paint.c (MatteFloodfillImage): Also return with error if
+        a composite-mask is present since the algorithm may appear to lock
+        up, or take a very long time to complete. Remove the
+        FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION which was added for
+        OSS-Fuzz 587116539 since this was the problem.
+        (ColorFloodfillImage): Also return with error if a composite-mask
+        is present since the algorithm may appear to lock up, or take a
+        very long time to complete. Avoids OSS-Fuzz 596542917
+        "graphicsmagick:coder_MVG_fuzzer: Timeout in coder_MVG_fuzzer".
+
 2026-12-09  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
         * fuzzing/oss-fuzz-build.sh (BUILD): Disable new libtiff

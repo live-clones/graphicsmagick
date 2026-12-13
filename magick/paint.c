@@ -179,12 +179,13 @@ MagickExport MagickPassFail ColorFloodfillImage(Image *image,
   if (FuzzyColorMatchInlined(&draw_info->fill,&target,image->fuzz))
     return(MagickFail);
   /*
-    The flood-fill algorithm may lock-up if a clip-mask is present
-    because the pixels just written may not be what is read later.
+    The flood-fill algorithm may lock-up if a clip-mask or
+    composite-mask is present because the pixels just written may not
+    be what is read later.
 
-    Perhaps we will update the algorithm to respect the clip-mask later.
+    Perhaps we will update the algorithm to respect the masks later.
   */
-  if (*ImageGetClipMaskInlined(image))
+  if (*ImageGetClipMaskInlined(image) || *ImageGetCompositeMaskInlined(image))
     {
       ThrowException(&image->exception,DrawError,UnableToFloodFillImageDueToClipMask,image->filename);
       return(MagickFail);
@@ -605,31 +606,15 @@ MagickExport MagickPassFail MatteFloodfillImage(Image *image,
     return(MagickFail);
   if (q->opacity == opacity)
     return(MagickFail);
-#if defined(FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION)
-  /*
-    This algorithm can easily exceed oss-fuzz time limits for ASAN builds.
-  */
-  (void) skip;
-  (void) offset;
-  (void) start;
-  (void) x1;
-  (void) x2;
-  (void) y;
-  (void) x;
-  (void) s;
-  (void) segment_stack;
-  (void) floodplane;
-  (void) method;
-  ThrowException(&image->exception,DrawWarning,FuzzingBuildUnsafeForProduction,image->filename);
-  status=MagickFail;
-#else
-  /*
-    The flood-fill algorithm may lock-up if a clip-mask is present
-    because the pixels just written may not be what is read later.
 
-    Perhaps we will update the algorithm to respect the clip-mask later.
+  /*
+    The flood-fill algorithm may lock-up if a clip-mask or
+    composite-mask is present because the pixels just written may not
+    be what is read later.
+
+    Perhaps we will update the algorithm to respect the masks later.
   */
-  if (*ImageGetClipMaskInlined(image))
+  if (*ImageGetClipMaskInlined(image) || *ImageGetCompositeMaskInlined(image))
     {
       ThrowException(&image->exception,DrawError,UnableToFloodFillImageDueToClipMask,image->filename);
       return(MagickFail);
@@ -758,7 +743,6 @@ MagickExport MagickPassFail MatteFloodfillImage(Image *image,
     } while (x <= x2);
   }
   MagickFreeResourceLimitedMemory(SegmentInfo*, segment_stack);
-#endif /* not if defined(FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION) */
   return(status);
 }
 

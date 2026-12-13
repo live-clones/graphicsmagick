@@ -324,6 +324,21 @@ With sources under ~/src/openjpeg::
   cmake --build . -- -j$(nproc)
   cmake --install .
 
+libtiff
++++++++
+
+Sources come from git@gitlab.com:libtiff/libtiff.git
+
+  git clone git@gitlab.com:libtiff/libtiff.git ~/src/libtiff
+  cd ~/src/libtiff
+  git pull
+  rm -rf ~/build/libtiff
+  mkdir -p ~/build/libtiff
+  cd ~/build/libtiff
+  cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_C_FLAGS='-O -g' -DCMAKE_INSTALL_RPATH='/usr/local/lib' -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_VERBOSE_MAKEFILE:BOOL=TRUE -DBUILD_SHARED_LIBS=ON -Dclang-tidy=OFF -Dfatal-warnings=ON -Dunit-tests=ON ~/src/libtiff
+  cmake --build . -- -j$(nproc)
+  cmake --install .
+
 libjxl
 +++++++
 
