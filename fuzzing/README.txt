@@ -158,6 +158,27 @@ From the host, the source code is under
   gdb -args /out/graphicsmagick/coder_MVG_fuzzer /out/graphicsmagick/clusterfuzz-testcase-minimized-coder_MVG_fuzzer-4505211980021760
   (gdb) run
 
+OSS-Fuzz Arbitrary Limits
+-------------------------
+
+It is necessary to assure that the project does not become too large
+and exceed OSS-Fuzz arbitrary limits:
+
+* The OSS-Fuzz limit for everything copied to the $OUT directory—which
+  includes your compiled fuzz target executables, shared libraries,
+  dictionaries, and zipped seed corpora—is 10 GB uncompressed.
+
+* Build Output ($OUT): The recommendation is to keep the size of the
+  build (everything copied to $OUT) small (<10GB uncompressed), but we
+  are already consuming 32G for the ASAN build!.
+
+* Builder Disk Space: Peak disk usage during the entire build process
+  must stay below 250 GB (which also includes the base OS).
+
+* Fuzzer Runtime Memory: Individual fuzz targets run on single-core
+  VMs and must not exceed 2.5 GB of RAM per target (unless explicitly
+  overridden in a .options file).
+
 Discover Projects Using Ubuntu 24.04 Baseline And MSan
 ------------------------------------------------------
 
