@@ -12,9 +12,9 @@ int main(int argc,char **argv) {
   // Require coder to be readable.
   coderInfoList(&coders, Magick::CoderInfo::TrueMatch);
 
-  // These are coders we skip generating a fuzzer for because they don't add
-  // value. Most of these are excluded because they're not real image
-  // formats, they just use the image's file name.
+  // These are coders we skip generating a fuzzer for because they
+  // don't add value. Most of these are excluded because they're not
+  // real image formats, they just use the image's file name.
   std::vector<std::string> excludedCoders;
   excludedCoders.push_back("GRADIENT");
   excludedCoders.push_back("IDENTITY");
@@ -28,14 +28,30 @@ int main(int argc,char **argv) {
   excludedCoders.push_back("STEGANO");
   excludedCoders.push_back("TILE");
   excludedCoders.push_back("XC");
+  excludedCoders.push_back("VID");
 
-  // Formats which are simple aliases for the same thing (e.g. "TIF" vs "TIFF")
+  // Formats which are simple aliases for (or close enough to be
+  // treated as) the same thing (e.g. "TIF" vs "TIFF")
   excludedCoders.push_back("BIE");    // Same as JBIG
   excludedCoders.push_back("CACHE");  // Same as MPC
+  excludedCoders.push_back("CUR");    // Similar to ICON
+  excludedCoders.push_back("EPSF");   // Similar to EPS
+  excludedCoders.push_back("EPSI");   // Similar to EPS
+  excludedCoders.push_back("EPT2");   // Similar to EPT
+  excludedCoders.push_back("EPT3");   // Similar to EPT
+  excludedCoders.push_back("GIF87");  // Same as GIF
+  excludedCoders.push_back("ICB");    // Same as TGA
   excludedCoders.push_back("ICM");    // Same as ICC
+  excludedCoders.push_back("ICO");    // Same as ICON
   excludedCoders.push_back("ICO");    // Same as ICON
   excludedCoders.push_back("JBG");    // Same as JBIG
   excludedCoders.push_back("JPG");    // Same as JPEG
+  excludedCoders.push_back("PCDS");   // Similar to PCD
+  excludedCoders.push_back("PCT");    // Same as PICT
+  excludedCoders.push_back("RAS");    // Same as SUN
+  excludedCoders.push_back("SVGZ");   // Similar to SVG
+  excludedCoders.push_back("VDA");    // Same as TGA
+  excludedCoders.push_back("VST");    // Same as TGA
   excludedCoders.push_back("WBM");    // Same as WBMP
   excludedCoders.push_back("WBP");    // Same as WBMP
 
