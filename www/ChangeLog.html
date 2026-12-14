@@ -41,6 +41,14 @@
 <p>2026-12-14  Bob Friesenhahn  &lt;<a class="reference external" href="mailto:bfriesen&#37;&#52;&#48;simple&#46;dallas&#46;tx&#46;us">bfriesen<span>&#64;</span>simple<span>&#46;</span>dallas<span>&#46;</span>tx<span>&#46;</span>us</a>&gt;</p>
 <blockquote>
 <ul class="simple">
+<li><p>utilities/tests/list.tap: Update list tests.</p></li>
+<li><p>doc/options.imdoc: Provide summary documentation for all -list
+options.</p></li>
+<li><p>magick/magick.c (ListModuleInfo): Create a new ListModuleInfo()
+which does not depend on loadable modules support so it now works
+with a non-modules build. The output produces a full mapping
+between magick format specifiers and the modules assigned to
+support those formats.</p></li>
 <li><p>fuzzing/coder_list.cc: Exclude more exceedingly similar, or
 entirely redundant, format ids from the OSS-Fuzz build.</p></li>
 </ul>

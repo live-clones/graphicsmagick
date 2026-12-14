@@ -1,5 +1,16 @@
 2026-12-14  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
+        * utilities/tests/list.tap: Update list tests.
+
+        * doc/options.imdoc: Provide summary documentation for all -list
+        options.
+
+        * magick/magick.c (ListModuleInfo): Create a new ListModuleInfo()
+        which does not depend on loadable modules support so it now works
+        with a non-modules build. The output produces a full mapping
+        between magick format specifiers and the modules assigned to
+        support those formats.
+
         * fuzzing/coder_list.cc: Exclude more exceedingly similar, or
         entirely redundant, format ids from the OSS-Fuzz build.
 

@@ -3599,11 +3599,44 @@ width=15><b><font face="Helvetica, Arial"
 </font></font></font></b></td></tr></table>
 <table width="90%" border="0" cellspacing="0"              cellpadding="8">              <tr><td width="6%"><br></td><td>the type of list</td></tr></table>
 <table width="90%" border="0" cellspacing="0"             cellpadding="8">             <tr><td width="6%"><br></td><td><font size="-1">
-Choices are: <strong>Color</strong>, <strong>Delegate</strong>, <strong>Format</strong>, <strong>Magic</strong>,
-<strong>Module</strong>, <strong>Resource</strong>, or <strong>Type</strong>. The <strong>Module</strong> option
-is only available if GraphicsMagick was built to support loadable modules.</font></td></tr></table>
+Choices are: <strong>Color</strong>, <strong>Delegate</strong>, <strong>Font</strong>,
+<strong>Format</strong>, <strong>Magic</strong>, <strong>Module</strong>, <strong>ModuleMap</strong>,
+<strong>Resource</strong>, or <strong>Type</strong>.
 <table width="90%" border="0" cellspacing="0"             cellpadding="8">             <tr><td width="6%"><br></td><td><font size="-1">
 This option lists information about the GraphicsMagick configuration.</font></td></tr></table>
+<table width="90%" border="0" cellspacing="0"             cellpadding="8">             <tr><td width="6%"><br></td><td><font size="-1">
+The <strong>Color</strong> (or <strong>Colors</strong>) option lists the available named
+colors. A standard set of colors (e.g. X11, SVG) is built into the
+software, and may be extended using a configuration file.</font></td></tr></table>
+<table width="90%" border="0" cellspacing="0"             cellpadding="8">             <tr><td width="6%"><br></td><td><font size="-1">
+The <strong>Delegate</strong> (or <strong>Delegates</strong>) option lists the command
+strings used to execute external programs in order to produce output
+files, or perform format conversions.</font></td></tr></table>
+<table width="90%" border="0" cellspacing="0"             cellpadding="8">             <tr><td width="6%"><br></td><td><font size="-1">
+The <strong>Font</strong> (or <strong>Font</strong>, <strong>Type</strong>) option lists
+pre-configured type (font file) mapping configurations which were read
+from type mkg configuration files.</font></td></tr></table>
+<table width="90%" border="0" cellspacing="0"             cellpadding="8">             <tr><td width="6%"><br></td><td><font size="-1">
+The <strong>Format</strong> (or <strong>Formats</strong>) option lists the file formats
+supported by the program.</font></td></tr></table>
+<table width="90%" border="0" cellspacing="0"             cellpadding="8">             <tr><td width="6%"><br></td><td><font size="-1">
+The <strong>Magic</strong> option lists the rules used to determine the input
+file format based on the file header.</font></td></tr></table>
+<table width="90%" border="0" cellspacing="0"             cellpadding="8">             <tr><td width="6%"><br></td><td><font size="-1">
+The <strong>Module</strong> (or <strong>Modules</strong>) option lists the full mapping
+from magick format specifiers (e.g. "TIFF") to the coder module
+(e.g. "TIFF") which supports the format. Several magick format
+specifiers may lead to the same module.</font></td></tr></table>
+<table width="90%" border="0" cellspacing="0"             cellpadding="8">             <tr><td width="6%"><br></td><td><font size="-1">
+The <strong>ModuleMap</strong> option lists the configured mapping from from
+magick format specifiers (e.g. "RAS") to the coder module (e.g. "SUN")
+which supports the format.  This includes many statically
+pre-configured mappings.  See the <strong>Module</strong> list for the
+operational mappings.<table width="90%" border="0" cellspacing="0"             cellpadding="8">             <tr><td width="6%"><br></td><td><font size="-1">
+<table width="90%" border="0" cellspacing="0"             cellpadding="8">             <tr><td width="6%"><br></td><td><font size="-1">
+The <strong>Resource</strong> (or <strong>Resources</strong>) options shows the resources
+available to be used based on system limits, and any additional
+resource limits applied by the user.</font></td></tr></table>
 <table BORDER=0 WIDTH="94%">
 <tr>
 <td width="3%"><br></td> 

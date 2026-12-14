@@ -1,5 +1,5 @@
 /*
-  Copyright (C) 2003 - 2020 GraphicsMagick Group
+  Copyright (C) 2003-2026 GraphicsMagick Group
   Copyright (C) 2002 ImageMagick Studio
   Copyright 1991-1999 E. I. du Pont de Nemours and Company
 
@@ -9,6 +9,9 @@
 
   GraphicsMagick Application Programming Interface declarations.
 */
+
+MagickPassFail
+ListModuleInfo(FILE *file,ExceptionInfo *exception);
 
 /*
   Get blocksize to use when accessing the filesystem.

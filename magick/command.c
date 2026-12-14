@@ -5429,14 +5429,12 @@ MagickExport MagickPassFail ConvertImageCommand(ImageInfo *image_info,
                         (void) ListMagicInfo((FILE *) NULL,exception);
                         break;
                       }
-#if defined(SupportMagickModules)
                     if ((LocaleCompare("Module",option) == 0) ||
                         (LocaleCompare("Modules",option) == 0))
                       {
                         (void) ListModuleInfo((FILE *) NULL,exception);
                         break;
                       }
-#endif /* SupportMagickModules */
                     if (LocaleCompare("ModuleMap",option) == 0)
                       {
                         (void) ListModuleMap((FILE *) NULL,exception);
@@ -13199,14 +13197,12 @@ MagickExport MagickPassFail MogrifyImageCommand(ImageInfo *image_info,
                         (void) ListMagicInfo((FILE *) NULL,exception);
                         break;
                       }
-#if defined(SupportMagickModules)
                     if ((LocaleCompare("Module",option) == 0) ||
                         (LocaleCompare("Modules",option) == 0))
                       {
                         (void) ListModuleInfo((FILE *) NULL,exception);
                         break;
                       }
-#endif /* SupportMagickModules */
                     if (LocaleCompare("ModuleMap",option) == 0)
                       {
                         (void) ListModuleMap((FILE *) NULL,exception);

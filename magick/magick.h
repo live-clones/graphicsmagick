@@ -117,6 +117,7 @@ extern MagickExport MagickBool
   IsMagickConflict(const char *magick) MAGICK_FUNC_PURE;
 
 extern MagickExport MagickPassFail
+  ListModuleInfo(FILE *file,ExceptionInfo *exception),
   ListModuleMap(FILE *file,ExceptionInfo *exception),
   ListMagickInfo(FILE *file,ExceptionInfo *exception),
   InitializeMagickEx(const char *path, unsigned int options,

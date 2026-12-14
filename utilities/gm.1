@@ -1,4 +1,4 @@
-.TH gm 1 "2026/11/22" "GraphicsMagick"
+.TH gm 1 "2026/12/14" "GraphicsMagick"
 .TP
 .in 15
 .in 15
@@ -3434,11 +3434,44 @@ Use the option -list resource list the current limits.
 .B "-list \fI<type>"\fP
 \fRthe type of list
 
-Choices are: \fBColor\fP, \fBDelegate\fP, \fBFormat\fP, \fBMagic\fP,
-\fBModule\fP, \fBResource\fP, or \fBType\fP. The \fBModule\fP option
-is only available if GraphicsMagick was built to support loadable modules.
+Choices are: \fBColor\fP, \fBDelegate\fP, \fBFont\fP,
+\fBFormat\fP, \fBMagic\fP, \fBModule\fP, \fBModuleMap\fP,
+\fBResource\fP, or \fBType\fP.
 
 This option lists information about the GraphicsMagick configuration.
+
+The \fBColor\fP (or \fBColors\fP) option lists the available named
+colors. A standard set of colors (e.g. X11, SVG) is built into the
+software, and may be extended using a configuration file.
+
+The \fBDelegate\fP (or \fBDelegates\fP) option lists the command
+strings used to execute external programs in order to produce output
+files, or perform format conversions.
+
+The \fBFont\fP (or \fBFont\fP, \fBType\fP) option lists
+pre-configured type (font file) mapping configurations which were read
+from type mkg configuration files.
+
+The \fBFormat\fP (or \fBFormats\fP) option lists the file formats
+supported by the program.
+
+The \fBMagic\fP option lists the rules used to determine the input
+file format based on the file header.
+
+The \fBModule\fP (or \fBModules\fP) option lists the full mapping
+from magick format specifiers (e.g. "TIFF") to the coder module
+(e.g. "TIFF") which supports the format. Several magick format
+specifiers may lead to the same module.
+
+The \fBModuleMap\fP option lists the configured mapping from from
+magick format specifiers (e.g. "RAS") to the coder module (e.g. "SUN")
+which supports the format.  This includes many statically
+pre-configured mappings.  See the \fBModule\fP list for the
+operational mappings.
+
+The \fBResource\fP (or \fBResources\fP) options shows the resources
+available to be used based on system limits, and any additional
+resource limits applied by the user.
 .TP
 .B "-log \fI<string>"\fP
 \fRSpecify format for debug log

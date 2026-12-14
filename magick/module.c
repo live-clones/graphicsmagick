@@ -1253,6 +1253,7 @@ GetModuleInfo(const char *name,ExceptionInfo *exception)
     }
   return (module_info);
 }
+#if 0
 
 /*
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1316,6 +1317,7 @@ ListModuleInfo(FILE *file,ExceptionInfo *exception)
   (void) fflush(file);
   return(True);
 }
+#endif
 
 /*
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

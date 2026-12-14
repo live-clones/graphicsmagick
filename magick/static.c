@@ -39,6 +39,7 @@
 #include "magick/studio.h"
 #include "magick/log.h"
 #include "magick/module.h"
+#include "magick/magick.h"
 #include "magick/static.h"
 #include "magick/utility.h"
 

@@ -3537,12 +3537,53 @@ Use the option <tt>-list resource</tt> list the current limits.</pp>
 <abs>the type of list</abs>
 
 <pp>
-Choices are: <s>Color</s>, <s>Delegate</s>, <s>Format</s>, <s>Magic</s>,
-<s>Module</s>, <s>Resource</s>, or <s>Type</s>. The <s>Module</s> option
-is only available if GraphicsMagick was built to support loadable modules.</pp>
+Choices are: <s>Color</s>, <s>Delegate</s>, <s>Font</s>,
+<s>Format</s>, <s>Magic</s>, <s>Module</s>, <s>ModuleMap</s>,
+<s>Resource</s>, or <s>Type</s>.
 
 <pp>
 This option lists information about the GraphicsMagick configuration.</pp>
+
+<pp>
+The <s>Color</s> (or <s>Colors</s>) option lists the available named
+colors. A standard set of colors (e.g. X11, SVG) is built into the
+software, and may be extended using a configuration file.</pp>
+
+<pp>
+The <s>Delegate</s> (or <s>Delegates</s>) option lists the command
+strings used to execute external programs in order to produce output
+files, or perform format conversions.</pp>
+
+<pp>
+The <s>Font</s> (or <s>Font</s>, <s>Type</s>) option lists
+pre-configured type (font file) mapping configurations which were read
+from type mkg configuration files.</pp>
+
+<pp>
+The <s>Format</s> (or <s>Formats</s>) option lists the file formats
+supported by the program.</pp>
+
+<pp>
+The <s>Magic</s> option lists the rules used to determine the input
+file format based on the file header.</pp>
+
+<pp>
+The <s>Module</s> (or <s>Modules</s>) option lists the full mapping
+from magick format specifiers (e.g. "TIFF") to the coder module
+(e.g. "TIFF") which supports the format. Several magick format
+specifiers may lead to the same module.</pp>
+
+<pp>
+The <s>ModuleMap</s> option lists the configured mapping from from
+magick format specifiers (e.g. "RAS") to the coder module (e.g. "SUN")
+which supports the format.  This includes many statically
+pre-configured mappings.  See the <s>Module</s> list for the
+operational mappings.<pp>
+
+<pp>
+The <s>Resource</s> (or <s>Resources</s>) options shows the resources
+available to be used based on system limits, and any additional
+resource limits applied by the user.</pp>
 
 </utils>
 

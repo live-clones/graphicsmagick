@@ -1496,6 +1496,82 @@ ListMagickInfo(FILE *file,ExceptionInfo *exception)
 %                                                                             %
 %                                                                             %
 %                                                                             %
+%  L i s t M o d u l e I n f o                                                %
+%                                                                             %
+%                                                                             %
+%                                                                             %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  Method ListModuleInfo lists the mapping between magick format specifiers
+%  and coder modules to a file.
+%
+%  The format of the ListModuleInfo method is:
+%
+%      unsigned int ListModuleInfo(FILE *file,ExceptionInfo *exception)
+%
+%  A description of each parameter follows.
+%
+%    o file:  An pointer to a FILE.
+%
+%    o exception: Return any errors or warnings in this structure.
+%
+%
+*/
+MagickPassFail
+ListModuleInfo(FILE *file,ExceptionInfo *exception)
+{
+  MagickInfo
+    **magick_array;
+
+  unsigned int
+    i;
+
+  if (file == (FILE *) NULL)
+    file=stdout;
+
+  magick_array=GetMagickInfoArray(exception);
+  if (!magick_array)
+    return MagickFail;
+
+  (void) fprintf(file,"Mapping of Magick Format To Module\n\n");
+
+  (void) fprintf(file,"Path: %.1024s\n\n","[Built In]");
+
+  (void) fprintf(file,"Magick      Module\n");
+  (void) fprintf(file,"-------------------------------------------------"
+                 "------------------------------\n");
+  for (i=0; magick_array[i] != 0; i++)
+  {
+    const MagickInfo
+      *p;
+
+    unsigned int
+      j;
+
+    p=magick_array[i];
+#if 0
+    if (p->stealth)
+      continue;
+    if (LocaleCompare(p->name,p->module) == 0)
+      continue;
+#endif
+    (void) fprintf(file,"%.1024s",p->name);
+      for (j=(long) strlen(p->name); j <= 10; j++)
+        (void) fprintf(file," ");
+      (void) fprintf(file,"%.1024s",p->module);
+      (void) fprintf(file,"\n");
+  }
+
+  MagickFreeMemory(magick_array);
+
+  return(MagickPass);
+}
+
+/*
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                                                                             %
+%                                                                             %
+%                                                                             %
 %  L i s t M o d u l e M a p                                                  %
 %                                                                             %
 %                                                                             %
