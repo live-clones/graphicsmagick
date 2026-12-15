@@ -3568,9 +3568,9 @@ The <s>Magic</s> option lists the rules used to determine the input
 file format based on the file header.</pp>
 
 <pp>
-The <s>Module</s> (or <s>Modules</s>) option lists the full mapping
-from magick format specifiers (e.g. "TIFF") to the coder module
-(e.g. "TIFF") which supports the format. Several magick format
+The <s>Module</s> (or <s>Modules</s>) option lists the operational
+mapping from magick format specifiers (e.g. "TIFF") to the coder
+module (e.g. "TIFF") which supports the format. Several magick format
 specifiers may lead to the same module.</pp>
 
 <pp>

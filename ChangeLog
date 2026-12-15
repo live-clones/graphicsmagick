@@ -1,3 +1,8 @@
+2026-12-15  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
+
+        * fuzzing/oss-fuzz-build.sh: Build GraphicsMagick OSS-Fuzz using
+        --with-quantum-depth=32 and see what new issues occur.
+
 2026-12-14  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
         * utilities/tests/list.tap: Update list tests.

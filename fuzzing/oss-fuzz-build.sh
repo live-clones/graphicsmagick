@@ -1350,7 +1350,7 @@ fi
         --disable-compressed-files \
         --disable-installed \
         --without-perl \
-        --with-quantum-depth=16
+        --with-quantum-depth=32
     make -j"$(nproc)"
     make install
 
