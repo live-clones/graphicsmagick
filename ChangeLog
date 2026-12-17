@@ -1,5 +1,8 @@
 2026-12-17  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
+        * fuzzing/oss-fuzz-build.sh (BUILD): Add a DICOM file to the
+        OSS-Fuzz test corpus.
+
         * coders/dcm.c (DCM_PostRescaleImage): Scale quantum to index
         range of rescale_map.  Addresses OSS-Fuzz issue 597851204
         "graphicsmagick:coder_DCM_fuzzer: Crash in DCM_PostRescaleImage".
