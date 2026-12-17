@@ -21,6 +21,19 @@
 # Execute in the oss-fuzz shell environment like "/src/build.sh 2>&1 | tee build.sh" while
 # in the initial "/src/graphicsmagick" directory.
 #
+# Google AI makes these suggestions to change to dynamic linking.
+#
+#   * Build core project libraries as .so files. Compile your main
+#     project libraries as shared objects instead of static .a
+#     archives.
+#
+#   * Bundle .so files in $OUT/lib. Copy the shared libraries into
+#     $OUT/lib inside build.sh.
+#
+#   * Set the rpath to $ORIGIN. Link your 112 fuzzer binaries with
+#     -Wl,-rpath,'$ORIGIN/lib' (or patch them afterward with chrpath
+#     -r '$ORIGIN/lib' $OUT/$fuzzerName) so the ClusterFuzz runner
+#     bots resolve them at runtime.
 #
 # Useful environment variables:
 #
@@ -1416,7 +1429,7 @@ fi
         printf "\n\n=== Building %s...\n" "${target}"
         set -x
          # shellcheck disable=SC2086
-        "${CXX}" ${CXXFLAGS} -std=c++11 -I"${WORK}/include/GraphicsMagick" \
+        "${CXX}" ${CXXFLAGS} -fuse-ld=lld -std=c++11 -I"${WORK}/include/GraphicsMagick" \
              "${GM_SOURCE}"/fuzzing/coder_fuzzer.cc -o "${target}" \
              ${coder_flags} $LIB_FUZZING_ENGINE $MAGICK_LIBS
         set +x
@@ -1429,7 +1442,7 @@ fi
             printf "\n\n=== Building %s...\n" "${target}"
             set -x
              # shellcheck disable=SC2086
-            "${CXX}" ${CXXFLAGS} -std=c++11 -I"${WORK}/include/GraphicsMagick" \
+            "${CXX}" ${CXXFLAGS} -fuse-ld=lld -std=c++11 -I"${WORK}/include/GraphicsMagick" \
                  "${GM_SOURCE}"/fuzzing/coder_fuzzer.cc -o "${target}" \
                  ${coder_flags} $LIB_FUZZING_ENGINE $MAGICK_LIBS
             set +x
