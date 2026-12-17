@@ -1,3 +1,12 @@
+2026-12-17  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
+
+        * fuzzing/oss-fuzz-build.sh: Add '-fuse-ld=lld' to linker flags to
+        somewhat speed-up static linking in the oss-fuzz build.
+
+        * utilities/tests/gen-tiff-images/genimages: Add '-type Palette'
+        while writing palette-based images. Otherwise the palette-based
+        may be stored in a more efficient format.
+
 2026-12-15  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
         * fuzzing/oss-fuzz-build.sh: Build GraphicsMagick OSS-Fuzz using

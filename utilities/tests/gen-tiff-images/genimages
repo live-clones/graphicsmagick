@@ -30,25 +30,41 @@
 
 # The output file "summary.txt" summarizes the files which were generated.
 
-#GM=${HOME}/build/GM-32-static/utilities/gm
-#GM=${HOME}/build/GM-32-static-debug-asan-clang/utilities/gm
-#GM=gm
 GM=${GM:-gm}
+#GM=${HOME}/build/GM-32-static-debug-asan-clang/utilities/gm
+#GM=${HOME}/build/GM-32-static/utilities/gm
+#GM=${HOME}/build/GM-1.3.50/utilities/gm
 GM_STD_OPT=""
-MASTER_IMAGE_ORIGINAL=../sunrise.miff  #${HOME}/Downloads/IMG_20170904_182108.jpg
-MASTER_IMAGE_GRAY=master_gray.miff
-MASTER_IMAGE_GRAY_PSEUDO='master_gray_pseudo_%02d.miff'
-MASTER_IMAGE_RGB=master_rgb.miff
-MASTER_IMAGE_RGB_PSEUDO='master_rgb_pseudo_%02d.miff'
-MASTER_IMAGE_CMYK=master_cmyk.miff
-COLUMNS=983 #73
-ROWS=887 #43  499
+
+# Uncomment or edit here to configure the original image file
+MASTER_IMAGE_ORIGINAL=../sunrise.miff
+#MASTER_IMAGE_ORIGINAL=${HOME}/Downloads/PXL_20220907_174816809.jpg
+
+
+# Uncomment or edit here to set desired rows and columns for the output
+#COLUMNS=983
+#ROWS=887
+
+#COLUMNS=73
+#ROWS=43
+
+#COLUMNS=30
+#ROWS=20
+
+COLUMNS=31
+ROWS=23
 
 GRAY_DEPTHS='1 2 4 6 8 10 12 14 16 24 32'
 PSEUDO_DEPTHS='2 3 4 8 12 16'  # 16 bit (65536 colors) will take a long time!
 FLOAT_DEPTHS='16 24 32 64'
 TRUE_COLORS='2 4 8 10 12 14 16 24 32'
 CMYK_COLORS='8 16'
+
+MASTER_IMAGE_GRAY=master_gray.miff
+MASTER_IMAGE_GRAY_PSEUDO='master_gray_pseudo_%02d.miff'
+MASTER_IMAGE_RGB=master_rgb.miff
+MASTER_IMAGE_RGB_PSEUDO='master_rgb_pseudo_%02d.miff'
+MASTER_IMAGE_CMYK=master_cmyk.miff
 
 # FIXME: The maximum allowable amount of image difference before
 # reporting "Error!" should be based on the image properties.
@@ -165,7 +181,7 @@ do
                     colors=`echo "2^${depth}" | bc`
                     outname=`printf "${magick}:${prefix}-u-palette-strip-${offset}-${endian}-${fo}-${compress}-%02d.tif" $depth`
                     printf "%-56s %s\n"  "$outname" "${COLUMNS}x${ROWS} int ${colors}-entry colormapped strip ${magick} ${endian} ${fillorder} ${compress} image" | tee -a $SUMMARY
-                    $GM convert -verbose $(printf "${MASTER_IMAGE_RGB_PSEUDO}" $depth) $GM_STD_OPT -endian ${endian} -define tiff:fill-order=${fillorder} -compress ${compress} -colors $colors $outname
+                    $GM convert -verbose $(printf "${MASTER_IMAGE_RGB_PSEUDO}" $depth) $GM_STD_OPT -endian ${endian} -define tiff:fill-order=${fillorder} -compress ${compress} -colors $colors -type Palette $outname
                     $GM compare -metric mse -maximum-error $MAX_ERROR $(printf "${MASTER_IMAGE_RGB_PSEUDO}" $depth) $outname || printf "Error!\n" | tee -a $SUMMARY
                 done
 
@@ -175,7 +191,7 @@ do
                     colors=`echo "2^${depth}" | bc`
                     outname=`printf "${magick}:${prefix}-u-palette-tile-${offset}-${endian}-${fo}-${compress}-%02d.tif" $depth`
                     printf "%-56s %s\n" "$outname" "${COLUMNS}x${ROWS} int ${colors}-entry colormapped tiled ${magick} ${endian} ${fillorder} ${compress} image" | tee -a $SUMMARY
-                    $GM convert -verbose $(printf "${MASTER_IMAGE_RGB_PSEUDO}" $depth) $GM_STD_OPT -endian ${endian} -define tiff:fill-order=${fillorder} -compress ${compress} -colors $colors -define tiff:tile-geometry=16x16 $outname
+                    $GM convert -verbose $(printf "${MASTER_IMAGE_RGB_PSEUDO}" $depth) $GM_STD_OPT -endian ${endian} -define tiff:fill-order=${fillorder} -compress ${compress} -colors $colors -type Palette -define tiff:tile-geometry=16x16 $outname
                     $GM compare -metric mse -maximum-error $MAX_ERROR $(printf "${MASTER_IMAGE_RGB_PSEUDO}" $depth) $outname || printf "Error!\n" | tee -a $SUMMARY
                 done
 
