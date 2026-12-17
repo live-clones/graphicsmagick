@@ -41,6 +41,9 @@
 <p>2026-12-17  Bob Friesenhahn  &lt;<a class="reference external" href="mailto:bfriesen&#37;&#52;&#48;simple&#46;dallas&#46;tx&#46;us">bfriesen<span>&#64;</span>simple<span>&#46;</span>dallas<span>&#46;</span>tx<span>&#46;</span>us</a>&gt;</p>
 <blockquote>
 <ul class="simple">
+<li><p>magick/render.c: Apply limits for the minimum dash length and
+the maximum number of dash segments. Addresses OSS-Fuzz 585757605
+&quot;graphicsmagick:coder_WMF_fuzzer: Timeout in coder_WMF_fuzzer&quot;.</p></li>
 <li><p>fuzzing/oss-fuzz-build.sh (BUILD): Add a DICOM file to the
 OSS-Fuzz test corpus.</p></li>
 <li><p>coders/dcm.c (DCM_PostRescaleImage): Scale quantum to index

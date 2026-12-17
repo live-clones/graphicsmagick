@@ -1,5 +1,9 @@
 2026-12-17  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
+        * magick/render.c: Apply limits for the minimum dash length and
+        the maximum number of dash segments. Addresses OSS-Fuzz 585757605
+        "graphicsmagick:coder_WMF_fuzzer: Timeout in coder_WMF_fuzzer".
+
         * fuzzing/oss-fuzz-build.sh (BUILD): Add a DICOM file to the
         OSS-Fuzz test corpus.
 

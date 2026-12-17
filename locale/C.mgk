@@ -754,6 +754,9 @@
       <Message name="TextStringTruncation">
         string truncation (length exceeds limit)
       </Message>
+      <Message name="TooManyDashSegments">
+        too many dash segments
+      </Message>
     </Error>
     <FatalError>
       <Message name="Default">

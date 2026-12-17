@@ -79,6 +79,12 @@
 #if !defined(MAX_MNG_EXPANSION_RATIO)
 #  define MAX_MNG_EXPANSION_RATIO 200
 #endif /* if !defined(MAX_MNG_EXPANSION_RATIO) */
+#if !defined(MINIMUM_DASH_LENGTH)
+#  define MINIMUM_DASH_LENGTH 0.001
+#endif /* if !defined(MINIMUM_DASH_LENGTH) */
+#if !defined(MAXIMUM_DASH_SEGMENTS)
+#  define  MAXIMUM_DASH_SEGMENTS 4194304
+#endif /* if !defined(MAXIMUM_DASH_SEGMENTS) */
 /* Largest double value which can be converted to a long and survive AbsoluteValue() */
 #if LONG_MAX == 2147483647L
 #  define DTOLONG_MAX 2147483647.0
@@ -1351,7 +1357,7 @@ InverseAffineMatrix(const AffineMatrix *affine, AffineMatrix *inverse_affine,
       double
         determinant;
 
-      determinant=1.0/divisor; /* oss-fuzz 28293 runtime error: division by zero */
+      determinant=1.0/divisor;
       inverse_affine->sx=determinant*affine->sy;
       inverse_affine->rx=determinant*(-affine->rx);
       inverse_affine->ry=determinant*(-affine->ry);
@@ -1865,7 +1871,7 @@ DrawClipPath(Image *image,const DrawInfo *draw_info, const char *name)
         }
 
       MagickFreeMemory(clone_info->extra->clip_path);
-      if ((status &= DrawImage(image_clip_mask,clone_info)) == MagickFail) /* FIXME: oss-fuzz 499125828 recursive call + leak */
+      if ((status &= DrawImage(image_clip_mask,clone_info)) == MagickFail)
         {
           /* Copy exception into base image */
           if (image_clip_mask->exception.severity > image->exception.severity)
@@ -2068,17 +2074,18 @@ DrawDashPolygon(const DrawInfo *draw_info,const PrimitiveInfo *primitive_info,
   PrimitiveInfo
     *dash_polygon;
 
-  register long
+  register size_t
     i;
 
   register double
     dx,
     dy;
 
-  int
+  size_t
+    dash_segments,
     number_vertices;
 
-  int
+  unsigned int
     j,
     n;
 
@@ -2145,13 +2152,10 @@ DrawDashPolygon(const DrawInfo *draw_info,const PrimitiveInfo *primitive_info,
         continue;
 
       /*
-        Apply an arbitrary limit on maximum length in order to avoid
-        seemingly unending iterations due to affine and other factors
-        (e.g. oss-fuzz 10614, 24236, 455298154).
-
-        FIXME: It is TBD if the arbitrary limit factors used have any
-        basis in reality!  Please report if this limit causes issues
-        with valid files.
+        Apply an arbitrary limit on maximum length and number of dash
+        segments in order to avoid seemingly unending iterations due
+        to affine and other factors. Please report if these limits
+        cause issues with valid files.
       */
       if ((maximum_length > maximum_length_limit) ||
           ((length > 0.0) && (maximum_length > (length * maximum_length_limit))))
@@ -2171,9 +2175,20 @@ DrawDashPolygon(const DrawInfo *draw_info,const PrimitiveInfo *primitive_info,
           if (fabs(draw_info->dash_pattern[n]) < MagickEpsilon)
             n=0;
           length=scale*draw_info->dash_pattern[n];
-        }  /* oss-fuzz 10614 maximum_length = 2120554, length = 0.5 yields 4,241,108 iterations*/
+        }
+      dash_segments=0;
       for (total_length=0.0; (length >= MagickEpsilon) && (maximum_length >= (length+total_length)); )
         {
+          if (++dash_segments > MAXIMUM_DASH_SEGMENTS)
+            {
+              char message[MaxTextExtent];
+              MagickFormatString(message,sizeof(message),
+                                 "limit %" MAGICK_SIZE_T_F "u segments",
+                                 dash_segments);
+              ThrowException(&image->exception,DrawError,TooManyDashSegments,message);
+              status=MagickFail;
+              break;
+            }
           total_length+=length;
           if (n & 0x01)
             {
@@ -2934,7 +2949,7 @@ DrawImage(Image *image,const DrawInfo *draw_info)
   PIMgr.StoreStartingAt = 0;
   PIMgr.p_Exception = &image->exception;
 
-  if ((status &= PrimitiveInfoRealloc(&PIMgr,6553)) == MagickFail) /* FIXME: oss-fuzz 499125828 leak */
+  if ((status &= PrimitiveInfoRealloc(&PIMgr,6553)) == MagickFail)
     {
       (void) LogMagickEvent(RenderEvent,GetMagickModule(),"Quit with error");
       goto draw_image_done;
@@ -4306,7 +4321,7 @@ DrawImage(Image *image,const DrawInfo *draw_info)
                           {
                             (void) LogMagickEvent(RenderEvent,GetMagickModule(),"Quit with error");
                           }
-                        if (graphic_context[n]->dash_pattern[j] <= 0.0)
+                        if (graphic_context[n]->dash_pattern[j] <= MINIMUM_DASH_LENGTH)
                           {
                             (void) LogMagickEvent(RenderEvent,GetMagickModule(),"Quit with error");
                             status=MagickFail;
@@ -5323,7 +5338,7 @@ DrawImage(Image *image,const DrawInfo *draw_info)
           LogMagickEvent(RenderEvent,GetMagickModule(),"Quit with error");
           break;
         }
-      assert(i < number_points); /* FIXME: This assertion may be hit (oss-fuzz 459618468) if +100 "headroom" not provided */
+      assert(i < number_points);
       primitive_info[i].primitive=UndefinedPrimitive;
       if (i == 0)
         continue;
@@ -6777,11 +6792,11 @@ DrawPrimitive(Image *image,const DrawInfo *draw_info,
             clone_info->stroke.opacity=TransparentOpacity;
             status&=DrawPolygonPrimitive(image,clone_info,primitive_info);
             DestroyDrawInfo(clone_info);
-            status&=DrawDashPolygon(draw_info,primitive_info,image); /* oss-fuzz 455298154 always here while drawing filled 1 pixel circle, due to 'stroke-dasharray 1' */
+            status&=DrawDashPolygon(draw_info,primitive_info,image);
             break;
           }
 
-        /* sanity check for excessively big stroke_width (ticket #515) */
+        /* sanity check for excessively big stroke_width */
         if  ( (stroke_width_limited = STROKE_WIDTH_LIMIT(image)) > draw_info->stroke_width )
           stroke_width_limited = draw_info->stroke_width;
 

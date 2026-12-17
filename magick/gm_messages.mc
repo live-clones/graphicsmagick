@@ -1355,6 +1355,12 @@ too many coordinates
 .
 
 MessageId       = +1
+SymbolicName    = DrawErrorTooManyDashSegments
+Language        = English
+too many dash segments
+.
+
+MessageId       = +1
 SymbolicName    = DrawErrorUnableToDrawOnImage
 Language        = English
 unable to draw on image
