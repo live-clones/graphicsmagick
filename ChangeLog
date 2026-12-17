@@ -1,5 +1,10 @@
 2026-12-17  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
+        * coders/dcm.c (DCM_PostRescaleImage): Scale quantum to index
+        range of rescale_map.  Addresses OSS-Fuzz issue 597851204
+        "graphicsmagick:coder_DCM_fuzzer: Crash in DCM_PostRescaleImage".
+        Scaling in the DICOM reader is a work in progress.
+
         * fuzzing/oss-fuzz-build.sh: Add '-fuse-ld=lld' to linker flags to
         somewhat speed-up static linking in the oss-fuzz build.
 

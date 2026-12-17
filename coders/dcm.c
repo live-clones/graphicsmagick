@@ -262,7 +262,7 @@ static DicomElemParseFunc funcDCM_TriggerTime;
 static DicomElemParseFunc funcDCM_WindowCenter;
 static DicomElemParseFunc funcDCM_WindowWidth;
 
-static void DCM_SetRescaling(DicomStream *dcm,int avoid_scaling);
+static void DCM_SetRescaling(Image *image,DicomStream *dcm,int avoid_scaling);
 
 /*
   Function vectors for supported DICOM element parsing functions.
@@ -5777,10 +5777,14 @@ static MagickPassFail funcDCM_BitsStored(Image *image,DicomStream *dcm,Exception
     dcm->bytes_per_pixel=2;
   dcm->max_value_in=MaxValueGivenBits(dcm->significant_bits);
   if (image->logging)
-        (void) LogMagickEvent(CoderEvent,GetMagickModule(),
-                              "Set max_value_in to %u due to %u significant bits",
-                              dcm->max_value_in, dcm->significant_bits);
+    (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                          "Set max_value_in to %u due to %u significant bits",
+                          dcm->max_value_in, dcm->significant_bits);
   dcm->max_value_out=dcm->max_value_in;
+  if (image->logging)
+    (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                          "Set max_value_out to %u to match max_value_in",
+                          dcm->max_value_in);
   image->depth=Min(dcm->significant_bits,QuantumDepth);
   return MagickPass;
 }
@@ -5860,6 +5864,9 @@ static MagickPassFail funcDCM_RescaleIntercept(Image *image,DicomStream *dcm,Exc
   else
     p=(char *) dcm->data;
   dcm->rescale_intercept=MagickAtoF(p);
+  if (image->logging)
+    (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                          "DICOM rescale_intercept set to '%g'", dcm->rescale_intercept);
   return MagickPass;
 }
 
@@ -5880,6 +5887,9 @@ static MagickPassFail funcDCM_RescaleSlope(Image *image,DicomStream *dcm,Excepti
   else
     p=(char *) dcm->data;
   dcm->rescale_slope=MagickAtoF(p);
+  if (image->logging)
+    (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                          "DICOM rescale_slope set to '%g'", dcm->rescale_slope);
   return MagickPass;
 }
 
@@ -6424,7 +6434,7 @@ static MagickPassFail DCM_SetupColormap(Image *image,DicomStream *dcm,ExceptionI
       /*
         Create new colormap
       */
-      if (AllocateImageColormap(image,dcm->max_value_out+1) == MagickFail)
+      if (AllocateImageColormap(image,(size_t) dcm->max_value_out+1) == MagickFail)
         {
           ThrowException(exception,ResourceLimitError,MemoryAllocationFailed,image->filename);
           return MagickFail;
@@ -6480,7 +6490,7 @@ static MagickPassFail DCM_SetupRescaleMap(Image *image,DicomStream *dcm,Exceptio
   if (dcm->max_value_in > MaxMap+1)
     {
       (void) LogMagickEvent(CoderEvent,GetMagickModule(),
-                            "DICOM max_value_in out of range %u (supported range is 0 - %u)",
+                            "DICOM max_value_in '%u' out of range (supported range is 0 - %u)",
                             dcm->max_value_in, MaxMap+1);
       ThrowException(exception,CorruptImageError,ImproperImageHeader,image->filename);
       return MagickFail;
@@ -6488,7 +6498,7 @@ static MagickPassFail DCM_SetupRescaleMap(Image *image,DicomStream *dcm,Exceptio
     if (dcm->max_value_out > MaxMap+1)
     {
       (void) LogMagickEvent(CoderEvent,GetMagickModule(),
-                            "DICOM max_value_out out of range %u (supported range is 0 - %u)",
+                            "DICOM max_value_out '%u' out of range (supported range is 0 - %u)",
                             dcm->max_value_out, MaxMap+1);
       ThrowException(exception,CorruptImageError,ImproperImageHeader,image->filename);
       return MagickFail;
@@ -6553,7 +6563,7 @@ static MagickPassFail DCM_SetupRescaleMap(Image *image,DicomStream *dcm,Exceptio
   return MagickPass;
 }
 
-static void DCM_SetRescaling(DicomStream *dcm,int avoid_scaling)
+static void DCM_SetRescaling(Image *image,DicomStream *dcm,int avoid_scaling)
 {
   /*
     If avoid_scaling is True then scaling will only be applied where necessary ie
@@ -6563,12 +6573,18 @@ static void DCM_SetRescaling(DicomStream *dcm,int avoid_scaling)
   */
   dcm->rescaling=DCM_RS_NONE;
   dcm->max_value_out=dcm->max_value_in;
+  if (image->logging)
+    (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                          "Set max_value_out to %u",dcm->max_value_out);
 
   if (dcm->phot_interp == DCM_PI_PALETTE_COLOR)
     {
       if (dcm->max_value_in >= MaxColormapSize)
         {
           dcm->max_value_out=MaxColormapSize-1;
+          if (image->logging)
+            (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                                  "Set max_value_out to %u",dcm->max_value_out);
           dcm->rescaling=DCM_RS_PRE;
         }
       return;
@@ -6589,12 +6605,18 @@ static void DCM_SetRescaling(DicomStream *dcm,int avoid_scaling)
       else if (dcm->max_value_in >= MaxColormapSize)
         {
           dcm->max_value_out=MaxColormapSize-1;
+          if (image->logging)
+            (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                                  "Set max_value_out to %u",dcm->max_value_out);
           dcm->rescaling=DCM_RS_PRE;
         }
 #else
       else if (dcm->max_value_in > MaxRGB)
         {
           dcm->max_value_out=MaxRGB;
+          if (image->logging)
+            (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                                  "Set max_value_out to %u",dcm->max_value_out);
           dcm->rescaling=DCM_RS_PRE;
         }
 #endif
@@ -6602,6 +6624,9 @@ static void DCM_SetRescaling(DicomStream *dcm,int avoid_scaling)
         {
 #if !defined(GRAYSCALE_USES_PALETTE)
           dcm->max_value_out=MaxRGB;
+          if (image->logging)
+            (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                                  "Set max_value_out to %u",dcm->max_value_out);
 #endif
           dcm->rescaling=DCM_RS_POST;
         }
@@ -6612,6 +6637,9 @@ static void DCM_SetRescaling(DicomStream *dcm,int avoid_scaling)
     return;
 
   dcm->max_value_out=MaxRGB;
+  if (image->logging)
+    (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                          "Set max_value_out to %u",dcm->max_value_out);
   dcm->rescaling=DCM_RS_PRE;
 }
 
@@ -6714,10 +6742,10 @@ static MagickPassFail DCM_PostRescaleImage(Image *image,DicomStream *dcm,unsigne
       else
         {
           for (x=0; x < image->columns; x++)
-            {
-              q->red=dcm->rescale_map[q->red];
-              q->green=dcm->rescale_map[q->green];
-              q->blue=dcm->rescale_map[q->blue];
+            { /* The rescale map is limited to MaxMap+1 entries */
+              q->red=dcm->rescale_map[ScaleQuantumToMap(q->red)];
+              q->green=dcm->rescale_map[ScaleQuantumToMap(q->green)];
+              q->blue=dcm->rescale_map[ScaleQuantumToMap(q->blue)];
               q++;
             }
         }
@@ -7129,6 +7157,7 @@ static MagickPassFail DCM_ReadRGBImage(Image *image,DicomStream *dcm,ExceptionIn
                   blue=dcm->funcReadShort(image);
                 }
             }
+          /* Apply mask to assure value bits are in range */
           red&=dcm->max_value_in;
           green&=dcm->max_value_in;
           blue&=dcm->max_value_in;
@@ -7370,7 +7399,13 @@ static MagickPassFail DCM_ReadNonNativeImages(Image **image,const ImageInfo *ima
                     if (dcm->significant_bits > 8)
                       dcm->bytes_per_pixel=2;
                     dcm->max_value_in=MaxValueGivenBits(dcm->significant_bits);
+                    if ((*image)->logging)
+                      (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                                            "Set max_value_in to %u",dcm->max_value_in);
                     dcm->max_value_out=dcm->max_value_in;
+                    if ((*image)->logging)
+                      (void) LogMagickEvent(CoderEvent,GetMagickModule(),
+                                            "Set max_value_out to %u",dcm->max_value_out);
                     status=DCM_PostRescaleImage(next_image,dcm,True,exception);
                   }
               }
@@ -7525,7 +7560,7 @@ static Image *ReadDCMImage(const ImageInfo *image_info,ExceptionInfo *exception)
       dcm.rescale_intercept=0;
     }
 #endif
-  DCM_SetRescaling(&dcm,(AccessDefinition(image_info,"dcm","avoid-scaling") != NULL));
+  DCM_SetRescaling(image,&dcm,(AccessDefinition(image_info,"dcm","avoid-scaling") != NULL));
   /*
     Now process the image data
   */
