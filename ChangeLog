@@ -1,3 +1,8 @@
+2026-12-18  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
+
+        * fuzzing/oss-fuzz-build.sh: Revert use of '-fuse-ld=lld' since it
+        caused unexpected linking errors.
+
 2026-12-17  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
         * magick/render.c: Apply limits for the minimum dash length and

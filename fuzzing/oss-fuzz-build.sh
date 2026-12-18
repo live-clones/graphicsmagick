@@ -1429,7 +1429,7 @@ fi
         printf "\n\n=== Building %s...\n" "${target}"
         set -x
          # shellcheck disable=SC2086
-        "${CXX}" ${CXXFLAGS} -fuse-ld=lld -std=c++11 -I"${WORK}/include/GraphicsMagick" \
+        "${CXX}" ${CXXFLAGS} -std=c++11 -I"${WORK}/include/GraphicsMagick" \
              "${GM_SOURCE}"/fuzzing/coder_fuzzer.cc -o "${target}" \
              ${coder_flags} $LIB_FUZZING_ENGINE $MAGICK_LIBS
         set +x
@@ -1442,7 +1442,7 @@ fi
             printf "\n\n=== Building %s...\n" "${target}"
             set -x
              # shellcheck disable=SC2086
-            "${CXX}" ${CXXFLAGS} -fuse-ld=lld -std=c++11 -I"${WORK}/include/GraphicsMagick" \
+            "${CXX}" ${CXXFLAGS} -std=c++11 -I"${WORK}/include/GraphicsMagick" \
                  "${GM_SOURCE}"/fuzzing/coder_fuzzer.cc -o "${target}" \
                  ${coder_flags} $LIB_FUZZING_ENGINE $MAGICK_LIBS
             set +x
