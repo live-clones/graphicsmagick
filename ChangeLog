@@ -1,5 +1,9 @@
 2026-12-18  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
+        * utilities/tests/gen-tiff-images/genimages: Generate more image
+        permutations (now 5112). Support bilevel better.  Add some support
+        for group3, group4, jbig, lerc, and webp compression.
+
         * fuzzing/oss-fuzz-build.sh: Revert use of '-fuse-ld=lld' since it
         caused unexpected linking errors.
 
