@@ -132,10 +132,10 @@ rm -f img-*
 #
 # Some compress options are restrictive of the type (bilevel, gray, RGB, float, bits, etc.) of image they may be used on.
 
-for compress in none group3 group4 jbig lerc lzma lzw rle zip webp zstd
+for compress in none group3 group4 jbig jpeg lerc lzma lzw rle zip webp zstd
 do
 
-    rowsperstrip=8
+    rowsperstrip=16
     stripperpage='false'
     case ${compress} in
         group3 | group4 | jbig )
@@ -203,6 +203,31 @@ do
                 esac
 
                 case ${compress} in
+                    none | rle | lzw | zip | zstd | lzma | lerc | jpeg )
+
+                        # Gray strip minisblack images (minisblack control depends on GraphicsMagick newer than 2023-05-06)
+                        for depth in $GRAY_DEPTHS
+                        do
+
+                            case ${compress} in
+                                lerc )
+                                    case ${depth} in 8 | 16) ;; *) continue ;; esac
+                                    ;;
+                                jpeg )
+                                    case ${depth} in 8 | 12) ;; *) continue ;; esac
+                            esac
+
+                            outname=`printf "${magick}:${prefix}-u-minisblack-strip-${offset}-${endian}-${fo}-${compress}-%02d.tif" $depth`
+                            printf "%-56s %s\n" "$outname" "${COLUMNS}x${ROWS} int $depth-bit minisblack strip ${magick} ${endian} ${fillorder} ${compress} gray image" | tee -a $SUMMARY
+                            $GM convert -verbose $MASTER_IMAGE_GRAY $GM_STD_OPT -type Grayscale -define tiff:photometric=minisblack -endian ${endian} -define tiff:rows-per-strip=${rowsperstrip} -define tiff:strip-per-page=${stripperpage} -define tiff:fill-order=${fillorder} -compress ${compress} -define tiff:bits-per-sample=$depth $outname
+                            # -maximum-error <limit>
+                            $GM compare -metric mse -maximum-error $MAX_ERROR $MASTER_IMAGE_GRAY $outname || printf "Error!\n" | tee -a $SUMMARY
+                        done
+
+                        ;;
+                esac
+
+                case ${compress} in
                     none | rle | lzw | zip | zstd | lzma )
 
                         # Gray strip miniswhite images (miniswhite control depends on GraphicsMagick newer than 2023-05-06)
@@ -215,21 +240,33 @@ do
                             $GM compare -metric mse -maximum-error $MAX_ERROR $MASTER_IMAGE_GRAY $outname || printf "Error!\n" | tee -a $SUMMARY
                         done
 
+                        ;;
+                esac
+
+                case ${compress} in
+                    none | rle | lzw | zip | zstd | lzma )
+
                         # Gray tiled minisblack images
                         for depth in $GRAY_DEPTHS
                         do
                             outname=`printf "${magick}:${prefix}-u-minisblack-tile-${offset}-${endian}-${fo}-${compress}-%02d.tif" $depth`
                             printf "%-56s %s\n" "$outname" "${COLUMNS}x${ROWS} int $depth-bit minisblack tiled ${magick} ${endian} ${fillorder} ${compress} gray image" | tee -a $SUMMARY
-                            $GM convert -verbose $MASTER_IMAGE_GRAY $GM_STD_OPT -type Grayscale -define tiff:photometric=minisblack -endian ${endian} -define tiff:rows-per-strip=${rowsperstrip} -define tiff:strip-per-page=${stripperpage} -define tiff:fill-order=${fillorder} -compress ${compress} -define tiff:tile-geometry=16x16 -define tiff:bits-per-sample=$depth $outname
+                            $GM convert -verbose $MASTER_IMAGE_GRAY $GM_STD_OPT -type Grayscale -define tiff:photometric=minisblack -endian ${endian} -define tiff:fill-order=${fillorder} -compress ${compress} -define tiff:tile-geometry=16x16 -define tiff:bits-per-sample=$depth $outname
                             $GM compare -metric mse -maximum-error $MAX_ERROR $MASTER_IMAGE_GRAY $outname || printf "Error!\n" | tee -a $SUMMARY
                         done
+
+                        ;;
+                esac
+
+                case ${compress} in
+                    none | rle | lzw | zip | zstd | lzma )
 
                         # Gray tiled miniswhite images
                         for depth in $GRAY_DEPTHS
                         do
                             outname=`printf "${magick}:${prefix}-u-miniswhite-tile-${offset}-${endian}-${fo}-${compress}-%02d.tif" $depth`
                             printf "%-56s %s\n" "$outname" "${COLUMNS}x${ROWS} int $depth-bit miniswhite tiled ${magick} ${endian} ${fillorder} ${compress} gray image" | tee -a $SUMMARY
-                            $GM convert -verbose $MASTER_IMAGE_GRAY $GM_STD_OPT -type Grayscale -define tiff:photometric=miniswhite -endian ${endian} -define tiff:rows-per-strip=${rowsperstrip} -define tiff:strip-per-page=${stripperpage} -define tiff:fill-order=${fillorder} -compress ${compress} -define tiff:tile-geometry=16x16 -define tiff:bits-per-sample=$depth $outname
+                            $GM convert -verbose $MASTER_IMAGE_GRAY $GM_STD_OPT -type Grayscale -define tiff:photometric=miniswhite -endian ${endian} -define tiff:fill-order=${fillorder} -compress ${compress} -define tiff:tile-geometry=16x16 -define tiff:bits-per-sample=$depth $outname
                             $GM compare -metric mse -maximum-error $MAX_ERROR $MASTER_IMAGE_GRAY $outname || printf "Error!\n" | tee -a $SUMMARY
                         done
 
@@ -255,7 +292,7 @@ do
                             colors=`echo "2^${depth}" | bc`
                             outname=`printf "${magick}:${prefix}-u-palette-tile-${offset}-${endian}-${fo}-${compress}-%02d.tif" $depth`
                             printf "%-56s %s\n" "$outname" "${COLUMNS}x${ROWS} int ${colors}-entry colormapped tiled ${magick} ${endian} ${fillorder} ${compress} image" | tee -a $SUMMARY
-                            $GM convert -verbose $(printf "${MASTER_IMAGE_RGB_PSEUDO}" $depth) $GM_STD_OPT -endian ${endian} -define tiff:rows-per-strip=${rowsperstrip} -define tiff:strip-per-page=${stripperpage} -define tiff:fill-order=${fillorder} -compress ${compress} -colors $colors -type Palette -define tiff:tile-geometry=16x16 $outname
+                            $GM convert -verbose $(printf "${MASTER_IMAGE_RGB_PSEUDO}" $depth) $GM_STD_OPT -endian ${endian} -define tiff:rows-per-strip=${rowsperstrip} -compress ${compress} -colors $colors -type Palette -define tiff:tile-geometry=16x16 $outname
                             $GM compare -metric mse -maximum-error $MAX_ERROR $(printf "${MASTER_IMAGE_RGB_PSEUDO}" $depth) $outname || printf "Error!\n" | tee -a $SUMMARY
                         done
 
@@ -263,7 +300,7 @@ do
                 esac
 
                 case ${compress} in
-                    none | rle | lzw | zip | zstd | lerc | lzma | webp )
+                    none | rle | lzw | zip | zstd | lerc | lzma | webp | jpeg )
                         
                         # Truecolor strip contiguous images
                         for depth in $TRUE_COLORS
@@ -275,6 +312,9 @@ do
                                     ;;
                                 lerc )
                                     case ${depth} in 8 | 16) ;; *) continue ;; esac
+                                    ;;
+                                jpeg )
+                                    case ${depth} in 8 | 12) ;; *) continue ;; esac
                             esac
 
                             outname=`printf "${magick}:${prefix}-u-rgb-strip-contig-${offset}-${endian}-${fo}-${compress}-%02d.tif" $depth`
@@ -324,7 +364,7 @@ do
 
                             outname=`printf "${magick}:${prefix}-u-rgb-tile-contig-${offset}-${endian}-${fo}-${compress}-%02d.tif" $depth`
                             printf "%-56s %s\n" "$outname" "${COLUMNS}x${ROWS} int $depth-bit tiled contiguous RGB ${magick} ${endian} ${fillorder} ${compress} image" | tee -a $SUMMARY
-                            $GM convert -verbose $MASTER_IMAGE_RGB $GM_STD_OPT -type TrueColor -endian ${endian} -define tiff:rows-per-strip=${rowsperstrip} -define tiff:strip-per-page=${stripperpage} -define tiff:fill-order=${fillorder} -compress ${compress} -define tiff:tile-geometry=16x16 -define tiff:bits-per-sample=$depth $outname
+                            $GM convert -verbose $MASTER_IMAGE_RGB $GM_STD_OPT -type TrueColor -endian ${endian} -define tiff:fill-order=${fillorder} -compress ${compress} -define tiff:tile-geometry=16x16 -define tiff:bits-per-sample=$depth $outname
                             $GM compare -metric mse -maximum-error $MAX_ERROR $MASTER_IMAGE_RGB $outname || printf "Error!\n" | tee -a $SUMMARY
                         done
                         
@@ -345,7 +385,7 @@ do
 
                             outname=`printf "${magick}:${prefix}-u-rgb-tile-planar-${offset}-${endian}-${fo}-${compress}-%02d.tif" $depth`
                             printf "%-56s %s\n" "$outname" "${COLUMNS}x${ROWS} int $depth-bit tiled separated RGB ${magick} ${endian} ${fillorder} ${compress} image" | tee -a $SUMMARY
-                            $GM convert -verbose $MASTER_IMAGE_RGB $GM_STD_OPT -type TrueColor -endian ${endian} -define tiff:rows-per-strip=${rowsperstrip} -define tiff:strip-per-page=${stripperpage} -define tiff:fill-order=${fillorder} -compress ${compress} -define tiff:tile-geometry=16x16 -interlace plane -define tiff:bits-per-sample=$depth $outname
+                            $GM convert -verbose $MASTER_IMAGE_RGB $GM_STD_OPT -type TrueColor -endian ${endian} -define tiff:fill-order=${fillorder} -compress ${compress} -define tiff:tile-geometry=16x16 -interlace plane -define tiff:bits-per-sample=$depth $outname
                             $GM compare -metric mse -maximum-error $MAX_ERROR $MASTER_IMAGE_RGB $outname || printf "Error!\n" | tee -a $SUMMARY
                         done
                         
@@ -422,7 +462,7 @@ do
                             
                             outname=`printf "${magick}:${prefix}-f-rgb-tile-contig-${offset}-${endian}-${fo}-${compress}-%02d.tif" $depth`
                             printf "%-56s %s\n" "$outname" "${COLUMNS}x${ROWS} float $depth-bit tiled contiguous RGB ${magick} ${endian} ${fillorder} ${compress} image" | tee -a $SUMMARY
-                            $GM convert -verbose $MASTER_IMAGE_RGB $GM_STD_OPT -type TrueColor -endian ${endian} -define tiff:rows-per-strip=${rowsperstrip} -define tiff:strip-per-page=${stripperpage} -define tiff:fill-order=${fillorder} -compress ${compress} -define tiff:tile-geometry=16x16 -define tiff:bits-per-sample=$depth -define tiff:sample-format=ieeefp -define tiff:max-sample-value=1.0 -define tiff:min-sample-value=0.0 $outname
+                            $GM convert -verbose $MASTER_IMAGE_RGB $GM_STD_OPT -type TrueColor -endian ${endian} -define tiff:fill-order=${fillorder} -compress ${compress} -define tiff:tile-geometry=16x16 -define tiff:bits-per-sample=$depth -define tiff:sample-format=ieeefp -define tiff:max-sample-value=1.0 -define tiff:min-sample-value=0.0 $outname
                             $GM compare -metric mse -maximum-error $MAX_ERROR $MASTER_IMAGE_RGB $outname || printf "Error!\n" | tee -a $SUMMARY
                         done
 
@@ -437,7 +477,7 @@ do
                             
                             outname=`printf "${magick}:${prefix}-f-rgb-tile-planar-${offset}-${endian}-${fo}-${compress}-%02d.tif" $depth`
                             printf "%-56s %s\n" "$outname" "${COLUMNS}x${ROWS} float $depth-bit tiled separated RGB ${magick} ${endian} ${fillorder} ${compress} image" | tee -a $SUMMARY
-                            $GM convert -verbose $MASTER_IMAGE_RGB $GM_STD_OPT -type TrueColor -endian ${endian} -define tiff:rows-per-strip=${rowsperstrip} -define tiff:strip-per-page=${stripperpage} -define tiff:fill-order=${fillorder} -compress ${compress} -define tiff:tile-geometry=16x16 -interlace plane -define tiff:bits-per-sample=$depth -define tiff:sample-format=ieeefp -define tiff:max-sample-value=1.0 -define tiff:min-sample-value=0.0 $outname
+                            $GM convert -verbose $MASTER_IMAGE_RGB $GM_STD_OPT -type TrueColor -endian ${endian} -define tiff:fill-order=${fillorder} -compress ${compress} -define tiff:tile-geometry=16x16 -interlace plane -define tiff:bits-per-sample=$depth -define tiff:sample-format=ieeefp -define tiff:max-sample-value=1.0 -define tiff:min-sample-value=0.0 $outname
                             $GM compare -metric mse -maximum-error $MAX_ERROR $MASTER_IMAGE_RGB $outname || printf "Error!\n" | tee -a $SUMMARY
                         done
 

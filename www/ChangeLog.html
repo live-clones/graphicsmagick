@@ -41,6 +41,12 @@
 <p>2026-12-19  Bob Friesenhahn  &lt;<a class="reference external" href="mailto:bfriesen&#37;&#52;&#48;simple&#46;dallas&#46;tx&#46;us">bfriesen<span>&#64;</span>simple<span>&#46;</span>dallas<span>&#46;</span>tx<span>&#46;</span>us</a>&gt;</p>
 <blockquote>
 <ul class="simple">
+<li><p>utilities/tests/gen-tiff-images/genimages: Add some JPEG and
+WEBP compressed output.  Add more LERC compressed output.  Set
+strip size to 16. Fix parameters applied when writing
+tiles. Currently produces 5656 31x23 TIFF files, containing a
+combined 102,705,348 bytes of output, and which may be compressed
+into one 5.3MB file.</p></li>
 <li><p>fuzzing/coder_list.cc: Exclude more redundant formats from
 OSS-Fuzz.</p></li>
 </ul>
