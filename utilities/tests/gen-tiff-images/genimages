@@ -36,10 +36,8 @@ GM=${GM:-gm}
 #GM=${HOME}/build/GM-1.3.50/utilities/gm
 GM_STD_OPT=""
 
-# Uncomment or edit here to configure the original image file
-MASTER_IMAGE_ORIGINAL=../sunrise.miff
-#MASTER_IMAGE_ORIGINAL=${HOME}/Downloads/PXL_20220907_174816809.jpg
-
+# Edit here to configure the original image file
+MASTER_IMAGE_ORIGINAL=../flower.jpg
 
 # Uncomment or edit here to set desired rows and columns for the output
 #COLUMNS=983
