@@ -20,6 +20,7 @@ int main(int argc,char **argv) {
   excludedCoders.push_back("IDENTITY");
   excludedCoders.push_back("IMAGE");
   excludedCoders.push_back("LABEL");
+  excludedCoders.push_back("MPC");
   excludedCoders.push_back("NULL");
   excludedCoders.push_back("PATTERN");
   excludedCoders.push_back("PLASMA");
@@ -27,8 +28,8 @@ int main(int argc,char **argv) {
   excludedCoders.push_back("SHTML");
   excludedCoders.push_back("STEGANO");
   excludedCoders.push_back("TILE");
-  excludedCoders.push_back("XC");
   excludedCoders.push_back("VID");
+  excludedCoders.push_back("XC");
 
   // Formats which are simple aliases for (or close enough to be
   // treated as) the same thing (e.g. "TIF" vs "TIFF")
@@ -48,12 +49,20 @@ int main(int argc,char **argv) {
   excludedCoders.push_back("JPG");    // Same as JPEG
   excludedCoders.push_back("PCDS");   // Similar to PCD
   excludedCoders.push_back("PCT");    // Same as PICT
+  excludedCoders.push_back("PNG00");  // Specialization of PNG
+  excludedCoders.push_back("PNG24");  // Specialization of PNG
+  excludedCoders.push_back("PNG32");  // Specialization of PNG
+  excludedCoders.push_back("PNG48");  // Specialization of PNG
+  excludedCoders.push_back("PNG64");  // Specialization of PNG
+  excludedCoders.push_back("PNG8");   // Specialization of PNG
+  excludedCoders.push_back("PTIF");   // Special TIFF writer
   excludedCoders.push_back("RAS");    // Same as SUN
   excludedCoders.push_back("SVGZ");   // Similar to SVG
   excludedCoders.push_back("VDA");    // Same as TGA
   excludedCoders.push_back("VST");    // Same as TGA
   excludedCoders.push_back("WBM");    // Same as WBMP
   excludedCoders.push_back("WBP");    // Same as WBMP
+  excludedCoders.push_back("XV");     // Same as VIFF
 
   // Format names depending on an external 'dcraw' program.
   // See dcraw_formats in coders/dcraw.c
