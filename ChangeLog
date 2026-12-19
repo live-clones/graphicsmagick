@@ -1,5 +1,11 @@
 2026-12-19  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
+        * coders/bmp.c (MS_VAL16_TO_QUANTUM): Avoid signed integer
+        overflow while computing quantum.  This is not a security issue,
+        and it only impacts the Q32 build.  Addresses OSS-Fuzz issue
+        598861525 "graphicsmagick:coder_BMP_fuzzer: Integer-overflow in
+        ReadBMPImage".
+
         * utilities/tests/gen-tiff-images/genimages: Add some JPEG and
         WEBP compressed output.  Add more LERC compressed output.  Set
         strip size to 16. Fix parameters applied when writing

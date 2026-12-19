@@ -94,11 +94,11 @@
 #endif /* !defined(MSWINDOWS) || defined(__MINGW32__) */
 
 #if (QuantumDepth == 8)
-  #define MS_VAL16_TO_QUANTUM(_value)   ((_value>=8192)?255:(_value>>5))
+#  define MS_VAL16_TO_QUANTUM(_value)   ((_value>=8192U)?(Quantum) 255U:(((Quantum) _value)>>5U))
 #elif (QuantumDepth == 16)
-  #define MS_VAL16_TO_QUANTUM(_value)   ((_value>=8192)?65535:(_value*8))
+#  define MS_VAL16_TO_QUANTUM(_value)   ((_value>=8192U)?(Quantum) 65535U:(((Quantum) _value)*8U))
 #elif (QuantumDepth == 32)
-  #define MS_VAL16_TO_QUANTUM(_value)   ((_value>=8192)?4294443007:(_value*524288))
+#  define MS_VAL16_TO_QUANTUM(_value)   ((_value>=8192U)?(Quantum) 4294443007U:(((Quantum) _value)*524288U))
 #else
 # error Unsupported quantum depth.
 #endif
