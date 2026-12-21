@@ -71,20 +71,49 @@
 #if !defined(MAX_DRAWIMAGE_RECURSION)
 #  define MAX_DRAWIMAGE_RECURSION 100
 #endif /* !defined(MAX_DRAWIMAGE_RECURSION) */
+
 /* Maximum number of points to allocate in PrimitiveInfo array */
 #if !defined(PRIMITIVE_INFO_POINTS_MAX)
 #  define PRIMITIVE_INFO_POINTS_MAX ((~((size_t)0)) >> 8)
 #endif /* !defined(PRIMITIVE_INFO_POINTS_MAX) */
+
 /* Maximum expansion ratio due to use of "use" and "class" */
 #if !defined(MAX_MNG_EXPANSION_RATIO)
 #  define MAX_MNG_EXPANSION_RATIO 200
 #endif /* if !defined(MAX_MNG_EXPANSION_RATIO) */
+
+/* Minimum dash segment length */
 #if !defined(MINIMUM_DASH_LENGTH)
 #  define MINIMUM_DASH_LENGTH 0.001
 #endif /* if !defined(MINIMUM_DASH_LENGTH) */
+
+/* TBD: Maximum number of polygons (allowed number of calls to DrawPolygonPrimitive() */
+#if !defined(MAXIMUM_POLYGONS)
+#  if defined(FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION)
+#    define MAXIMUM_POLYGONS 1024
+#  else
+#    define MAXIMUM_POLYGONS 1038336
+#  endif
+#endif /* MAXIMUM_POLYGONS */
+
+/* Maximum number of polygon coordinates (polygon coodinates for one polygon) */
+#if !defined(MAXIMUM_POLYGON_COORDINATES)
+#  if defined(FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION)
+#    define MAXIMUM_POLYGON_COORDINATES (67108864/1024) /* OSS-Fuzz */
+#  else
+#    define MAXIMUM_POLYGON_COORDINATES 67108864 /* 64 MiB */
+#  endif
+#endif /* if !defined(MAXIMUM_POLYGON_COORDINATES) */
+
+/* Maximum number of dash segments (DrawDashPolygon()) */
 #if !defined(MAXIMUM_DASH_SEGMENTS)
-#  define  MAXIMUM_DASH_SEGMENTS 4194304
+#  if defined(FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION)
+#    define  MAXIMUM_DASH_SEGMENTS (4194304/1024) /* OSS-Fuzz */
+#  else
+#    define  MAXIMUM_DASH_SEGMENTS 4194304
+#  endif
 #endif /* if !defined(MAXIMUM_DASH_SEGMENTS) */
+
 /* Largest double value which can be converted to a long and survive AbsoluteValue() */
 #if LONG_MAX == 2147483647L
 #  define DTOLONG_MAX 2147483647.0
@@ -465,11 +494,11 @@ extern "C" {
 */
 
 static int
-CompareEdges(const void *edge0,const void *edge1)
+CompareEdges(const void * restrict edge0,const void * restrict edge1)
 {
   register const PointInfo
-    *v0Points,
-    *v1Points;
+    * restrict v0Points,
+    * restrict v1Points;
 
   double
     v0CROSSv1,
@@ -486,8 +515,8 @@ CompareEdges(const void *edge0,const void *edge1)
   /*
     Compare two edges.
   */
-  v0Points=((const EdgeInfo *) edge0)->points;
-  v1Points=((const EdgeInfo *) edge1)->points;
+  v0Points=((const EdgeInfo *  restrict ) edge0)->points;
+  v1Points=((const EdgeInfo *  restrict ) edge1)->points;
 
   /* (1) the edge with the smaller starting y coordinate should come first */
   DeltaYStart = (v0y0 = v0Points[0].y) - (v1y0 = v1Points[0].y);
@@ -547,10 +576,10 @@ CompareEdges(const void *edge0,const void *edge1)
 #endif
 
 static void
-LogPolygonInfo(const PolygonInfo *polygon_info)
+LogPolygonInfo(const PolygonInfo * restrict polygon_info)
 {
   register EdgeInfo
-    *p;
+    * restrict p;
 
   size_t
     i;
@@ -568,8 +597,7 @@ LogPolygonInfo(const PolygonInfo *polygon_info)
     (void) LogMagickEvent(RenderEvent,GetMagickModule(),"      ghostline: %s",
       p->ghostline ? "transparent" : "opaque");
     (void) LogMagickEvent(RenderEvent,GetMagickModule(),
-      "      bounds: %g,%g - %g,%g",p->bounds.x1,p->bounds.y1,p->bounds.x2,
-      p->bounds.y2);
+      "      bounds: %g,%g - %g,%g",p->bounds.x1,p->bounds.y1,p->bounds.x2,p->bounds.y2);
     for (j=0; j < p->number_points; j++)
       (void) LogMagickEvent(RenderEvent,GetMagickModule(),"        %g,%g",
         p->points[j].x,p->points[j].y);
@@ -698,9 +726,6 @@ ConvertPathToPolygon(const PathInfo *path_info, ExceptionInfo *exception)
             polygon_info->edges[edge].bounds.y1=points[0].y;
             polygon_info->edges[edge].bounds.y2=points[n-1].y;
             points=(PointInfo *) NULL;
-#if !defined(__COVERITY__) /* 384800 Unused value */
-            ghostline=MagickFalse;
-#endif /* if !defined(__COVERITY__) */
             edge++;
             polygon_info->number_edges=edge;
           }
@@ -2054,7 +2079,7 @@ DrawCompositeMask(Image *image,const DrawInfo *draw_info, const char *name)
 %
 */
 static MagickPassFail
-DrawDashPolygon(const DrawInfo *draw_info,const PrimitiveInfo *primitive_info,
+DrawDashPolygon(const DrawInfo *draw_info,const PrimitiveInfo * restrict primitive_info,
                 Image *image)
 {
   DrawInfo
@@ -2089,7 +2114,6 @@ DrawDashPolygon(const DrawInfo *draw_info,const PrimitiveInfo *primitive_info,
     j,
     n;
 
-#define MaxPolygonCoordinates  67108864 /* 64 MiB */
   assert(draw_info != (const DrawInfo *) NULL);
   (void) LogMagickEvent(RenderEvent,GetMagickModule(),"    begin draw-dash");
   clone_info=CloneDrawInfo((ImageInfo *) NULL,draw_info);
@@ -2098,6 +2122,9 @@ DrawDashPolygon(const DrawInfo *draw_info,const PrimitiveInfo *primitive_info,
   clone_info->miterlimit=0;
   for (i=0; primitive_info[i].primitive != UndefinedPrimitive; i++);
   number_vertices=i;
+  (void) LogMagickEvent(RenderEvent,GetMagickModule(),
+                        "        (%" MAGICK_SIZE_T_F "u vertices)",
+                        (MAGICK_SIZE_T) number_vertices);
   dash_polygon=MagickAllocateResourceLimitedClearedArray(PrimitiveInfo *,
                                                          (size_t) 2*number_vertices+1,
                                                          sizeof(PrimitiveInfo));
@@ -2148,7 +2175,7 @@ DrawDashPolygon(const DrawInfo *draw_info,const PrimitiveInfo *primitive_info,
       maximum_length=hypot(dx,dy);
       if (maximum_length < MagickEpsilon)
         continue;
-      if (maximum_length > (double) (MaxPolygonCoordinates >> 2))
+      if (maximum_length > (double) (MAXIMUM_POLYGON_COORDINATES >> 2))
         continue;
 
       /*
@@ -2179,7 +2206,8 @@ DrawDashPolygon(const DrawInfo *draw_info,const PrimitiveInfo *primitive_info,
       dash_segments=0;
       for (total_length=0.0; (length >= MagickEpsilon) && (maximum_length >= (length+total_length)); )
         {
-          if (++dash_segments > MAXIMUM_DASH_SEGMENTS)
+          ++dash_segments;
+          if (dash_segments > MAXIMUM_DASH_SEGMENTS)
             {
               char message[MaxTextExtent];
               MagickFormatString(message,sizeof(message),
@@ -5844,6 +5872,12 @@ DrawPolygonPrimitive(Image *image,const DrawInfo *draw_info,
   ThreadViewDataSet
     * restrict polygon_set = (ThreadViewDataSet *) NULL;
 
+  const PolygonInfo
+    * restrict polygon_info;
+
+  register size_t
+    i;
+
   magick_uint64_t
     total_pixels;
 
@@ -5859,11 +5893,122 @@ DrawPolygonPrimitive(Image *image,const DrawInfo *draw_info,
   assert(draw_info != (DrawInfo *) NULL);
   assert(draw_info->signature == MagickSignature);
   assert(primitive_info != (PrimitiveInfo *) NULL);
+
   /*
     Nothing to do.
   */
-  if (primitive_info->coordinates <= 1)   /*single point polygons have zero area; don't draw*/
+  if (primitive_info->coordinates <= 1)   /* Single point polygons have zero area; don't draw */
     return(MagickPass);
+
+  {
+    PathInfo
+      * restrict path_info;
+
+    if ((path_info=ConvertPrimitiveToPath(draw_info,primitive_info,&image->exception))
+        == (PathInfo *) NULL)
+    return MagickFail;
+
+    polygon_info=ConvertPathToPolygon(path_info,&image->exception);
+    if (polygon_info == (PolygonInfo *) NULL)
+      {
+        MagickFreeResourceLimitedMemory(PathInfo *,path_info);
+        ThrowException3(&image->exception,ResourceLimitError,MemoryAllocationFailed,
+                        UnableToDrawOnImage);
+        return MagickFail;
+      }
+    MagickFreeResourceLimitedMemory(PathInfo *,path_info);
+  }
+
+  (void) LogMagickEvent(RenderEvent,GetMagickModule(),
+                        "      polygon info has %" MAGICK_SIZE_T_F "u edges",
+                        polygon_info->number_edges);
+
+  if (0) /* DEBUG ??? */
+    if ((status=DrawBoundingRectangles(image,draw_info,polygon_info)) == MagickFail)
+      goto draw_polygon_primitive_end;
+
+  /*
+    Compute bounding box.
+  */
+  bounds=polygon_info->edges[0].bounds;
+
+  for (i=1; i < polygon_info->number_edges; i++)
+    {
+      register const EdgeInfo
+        *p;
+
+      p=polygon_info->edges+i;
+      if (p->bounds.x1 < bounds.x1)
+        bounds.x1=p->bounds.x1;
+      if (p->bounds.y1 < bounds.y1)
+        bounds.y1=p->bounds.y1;
+      if (p->bounds.x2 > bounds.x2)
+        bounds.x2=p->bounds.x2;
+      if (p->bounds.y2 > bounds.y2)
+        bounds.y2=p->bounds.y2;
+    }
+
+  /*
+    Modified clipping below.  Previous code was (similar for y):
+
+    if (x >= columns) x = columns-1;
+
+    Note that if columns == 50 this results in:
+
+    x==49.999 --> x=49.999
+    x==50.000 --> x=49.000
+
+    Pretty sure this was not the intention of the original
+    author.  Also, this can result in x_start > x_end, which
+    can cause the call to GetImagePixelsEx() to blow up due to
+    a column count <= 0 (see code below).
+
+    Changed the code to first check for starting bounds beyond
+    right/bottom of image, and ending bounds beyond left/top
+    of image.  When this is the case, there is nothing to do,
+    since the object lies completely outside the image.  If
+    not, clip based on columns-1 and rows-1 instead of columns
+    and rows.
+  */
+
+  /* sanity check for excessively big stroke_width (ticket #515) */
+  if  ( (stroke_width_limited = STROKE_WIDTH_LIMIT(image)) > draw_info->stroke_width )
+    stroke_width_limited = draw_info->stroke_width;
+
+  mid=ExpandAffine(&draw_info->affine)*stroke_width_limited/2.0;
+  bounds.x1-=(mid+1.0);
+  bounds.y1-=(mid+1.0);
+  bounds.x2+=(mid+1.0);
+  bounds.y2+=(mid+1.0);
+
+  if ( (bounds.x1 >= image->columns) || (bounds.y1 >= image->rows)
+       || (bounds.x2 <= 0.0) || (bounds.y2 <= 0.0) )
+    {
+      /* object completely outside image */
+      (void) LogMagickEvent(RenderEvent,GetMagickModule(),
+                            "      object bounds: %g,%g - %g,%g are completely outside image!",
+                            bounds.x1,bounds.y1,bounds.x2,bounds.y2);
+      DestroyThreadViewDataSet(polygon_set);
+      polygon_set = (ThreadViewDataSet *) NULL;
+      return(MagickPass);
+    }
+  bounds.x1=bounds.x1 <= 0.0 ? 0.0 : bounds.x1 >= image->columns-1 ?
+    image->columns-1 : bounds.x1;
+  bounds.y1=bounds.y1 <= 0.0 ? 0.0 : bounds.y1 >= image->rows-1 ?
+    image->rows-1 : bounds.y1;
+  bounds.x2=bounds.x2 <= 0.0 ? 0.0 : bounds.x2 >= image->columns-1 ?
+    image->columns-1 : bounds.x2;
+  bounds.y2=bounds.y2 <= 0.0 ? 0.0 : bounds.y2 >= image->rows-1 ?
+    image->rows-1 : bounds.y2;
+
+  if (((bounds.x2 - bounds.x1) < 1.0) || ((bounds.y2 - bounds.y1) < 1.0))
+    {
+      /* object bounds are too small! */
+      (void) LogMagickEvent(RenderEvent,GetMagickModule(),
+                            "      object bounds: %g,%g - %g,%g are too small to render",
+                            bounds.x1,bounds.y1,bounds.x2,bounds.y2);
+      return(MagickPass);
+    }
 
   /*
     Determine the number of threads to use.
@@ -5880,8 +6025,11 @@ DrawPolygonPrimitive(Image *image,const DrawInfo *draw_info,
   else if (total_pixels < 9000000UL)
     num_threads=Min(num_threads,8);
 
-  /* fprintf(stderr,"Using %d threads\n", num_threads); */
-
+#if 0
+  (void) LogMagickEvent(RenderEvent,GetMagickModule(),
+                        "      total pixels %" PRIu64 ", using %d threads",
+                        total_pixels, num_threads);
+#endif
   {
     /*
       Allocate and initialize thread-specific polygon sets.
@@ -5890,67 +6038,57 @@ DrawPolygonPrimitive(Image *image,const DrawInfo *draw_info,
       Edges (via DestroyEdge() and modifies Edge scanline and
       highwater)
     */
-    PathInfo
-      * restrict path_info;
-
     unsigned int
       index;
 
-    path_info=(PathInfo *) NULL;
-    if ((path_info=ConvertPrimitiveToPath(draw_info,primitive_info,&image->exception))
-        != (PathInfo *) NULL)
+    if ((polygon_set=AllocateThreadViewDataSet(DestroyPolygonInfo,image,
+                                               &image->exception))
+        != (ThreadViewDataSet *) NULL)
       {
-        if ((polygon_set=AllocateThreadViewDataSet(DestroyPolygonInfo,image,
-                                                   &image->exception))
-            != (ThreadViewDataSet *) NULL)
+        unsigned int
+          allocated_views;
+
+        allocated_views=GetThreadViewDataSetAllocatedViews(polygon_set);
+        if ((int) allocated_views > num_threads)
+          allocated_views=num_threads;
+
+        /*
+          Assign polygon for each worker thread.
+
+          Only the first polygon set needs to be from
+          ConvertPathToPolygon() since they start off the same.
+          Otherwise an optimized clone can be used instead.
+
+          To that end, we have now written ClonePolygonInfo()
+
+          FIXME: A better solution would be to figure out how
+          threads can share common data while adding minimal
+          locking.  The current algorithms do unfriendly things
+          such as compacting the structure using memmove().
+        */
+
+        for (index=0; index < allocated_views; index++)
           {
-            unsigned int
-              allocated_views;
-
-            PolygonInfo
-              *polygon_info;
-
-            allocated_views=GetThreadViewDataSetAllocatedViews(polygon_set);
-            if ((int) allocated_views > num_threads)
-              allocated_views=num_threads;
-
-            /*
-              Assign polygon for each worker thread.
-
-              Only the first polygon set needs to be from
-              ConvertPathToPolygon() since they start off the same.
-              Otherwise an optimized clone can be used instead.
-
-              To that end, we have now written ClonePolygonInfo()
-
-              FIXME: A better solution would be to figure out how
-              threads can share common data while adding minimal
-              locking.  The current algorithms do unfriendly things
-              such as compacting the structure using memmove().
-            */
-            polygon_info=ConvertPathToPolygon(path_info,&image->exception);
-            for (index=0; index < allocated_views; index++)
 #if defined(HAVE_OPENMP)
             AssignThreadViewData(polygon_set,index,index == 0 ? (void *) polygon_info :
                                  ClonePolygonInfo(polygon_info,&image->exception));
 #else
             AssignThreadViewData(polygon_set,index,(void *) polygon_info);
 #endif /* if defined(HAVE_OPENMP) */
-
-            /*
-              Verify worker thread allocations.
-            */
-            for (index=0; index < allocated_views; index++)
-              if (AccessThreadViewDataById(polygon_set,index) == (void *) NULL)
-                {
-                  DestroyThreadViewDataSet(polygon_set);
-                  polygon_set=(ThreadViewDataSet *) NULL;
-                  break;
-                }
           }
 
-        MagickFreeResourceLimitedMemory(PathInfo *,path_info);
+        /*
+          Verify worker thread allocations.
+        */
+        for (index=0; index < allocated_views; index++)
+          if (AccessThreadViewDataById(polygon_set,index) == (void *) NULL)
+            {
+              DestroyThreadViewDataSet(polygon_set);
+              polygon_set=(ThreadViewDataSet *) NULL;
+              break;
+            }
       }
+
     if (polygon_set == (ThreadViewDataSet *) NULL)
       {
         ThrowException3(&image->exception,ResourceLimitError,MemoryAllocationFailed,
@@ -5959,87 +6097,7 @@ DrawPolygonPrimitive(Image *image,const DrawInfo *draw_info,
       }
   }
 
-  /*
-    Compute bounding box.
-  */
-  {
-    const PolygonInfo
-      * restrict polygon_info;
-
-    register size_t
-      i;
-
-    polygon_info=(const PolygonInfo *) AccessThreadViewData(polygon_set);
-    bounds=polygon_info->edges[0].bounds;
-
-    if (0) /* DEBUG ??? */
-      if ((status=DrawBoundingRectangles(image,draw_info,polygon_info)) == MagickFail)
-        goto draw_polygon_primitive_end;
-
-    for (i=1; i < polygon_info->number_edges; i++)
-      {
-        register const EdgeInfo
-          *p;
-
-        p=polygon_info->edges+i;
-        if (p->bounds.x1 < bounds.x1)
-          bounds.x1=p->bounds.x1;
-        if (p->bounds.y1 < bounds.y1)
-          bounds.y1=p->bounds.y1;
-        if (p->bounds.x2 > bounds.x2)
-          bounds.x2=p->bounds.x2;
-        if (p->bounds.y2 > bounds.y2)
-          bounds.y2=p->bounds.y2;
-      }
-    /*
-      Modified clipping below.  Previous code was (similar for y):
-
-        if (x >= columns) x = columns-1;
-
-      Note that if columns == 50 this results in:
-
-        x==49.999 --> x=49.999
-        x==50.000 --> x=49.000
-
-      Pretty sure this was not the intention of the original
-      author.  Also, this can result in x_start > x_end, which
-      can cause the call to GetImagePixelsEx() to blow up due to
-      a column count <= 0 (see code below).
-
-      Changed the code to first check for starting bounds beyond
-      right/bottom of image, and ending bounds beyond left/top
-      of image.  When this is the case, there is nothing to do,
-      since the object lies completely outside the image.  If
-      not, clip based on columns-1 and rows-1 instead of columns
-      and rows.
-    */
-
-    /* sanity check for excessively big stroke_width (ticket #515) */
-    if  ( (stroke_width_limited = STROKE_WIDTH_LIMIT(image)) > draw_info->stroke_width )
-        stroke_width_limited = draw_info->stroke_width;
-
-    mid=ExpandAffine(&draw_info->affine)*stroke_width_limited/2.0;
-    bounds.x1-=(mid+1.0);
-    bounds.y1-=(mid+1.0);
-    bounds.x2+=(mid+1.0);
-    bounds.y2+=(mid+1.0);
-    if ( (bounds.x1 >= image->columns) || (bounds.y1 >= image->rows)
-         || (bounds.x2 <= 0.0) || (bounds.y2 <= 0.0) )
-      {
-        /* object completely outside image */
-        DestroyThreadViewDataSet(polygon_set);
-        polygon_set = (ThreadViewDataSet *) NULL;
-        return(MagickPass);
-      }
-    bounds.x1=bounds.x1 <= 0.0 ? 0.0 : bounds.x1 >= image->columns-1 ?
-      image->columns-1 : bounds.x1;
-    bounds.y1=bounds.y1 <= 0.0 ? 0.0 : bounds.y1 >= image->rows-1 ?
-      image->rows-1 : bounds.y1;
-    bounds.x2=bounds.x2 <= 0.0 ? 0.0 : bounds.x2 >= image->columns-1 ?
-      image->columns-1 : bounds.x2;
-    bounds.y2=bounds.y2 <= 0.0 ? 0.0 : bounds.y2 >= image->rows-1 ?
-      image->rows-1 : bounds.y2;
-  }
+  polygon_info=(const PolygonInfo *) AccessThreadViewData(polygon_set);
 
   (void) LogMagickEvent(RenderEvent,GetMagickModule(),"    begin draw-polygon");
 
@@ -6211,9 +6269,9 @@ DrawPolygonPrimitive(Image *image,const DrawInfo *draw_info,
                     {
                       (void) AcquireOnePixelByReference
                         (fill_pattern,&fill_color,
-                        (long) (x-fill_pattern->tile_info.x) % fill_pattern->columns,
-                        (long) (y-fill_pattern->tile_info.y) % fill_pattern->rows,
-                        &image->exception);
+                         (long) (x-fill_pattern->tile_info.x) % fill_pattern->columns,
+                         (long) (y-fill_pattern->tile_info.y) % fill_pattern->rows,
+                         &image->exception);
                       /* apply the group opacity value to the pattern pixel */
                       fill_color.opacity = MaxRGB-((MaxRGB-fill_color.opacity)*(MaxRGB-draw_info->opacity)+(MaxRGB>>1))/MaxRGB;
                     }
@@ -6223,13 +6281,13 @@ DrawPolygonPrimitive(Image *image,const DrawInfo *draw_info,
                   /*
                     Notes on call to AlphaCompositePixel():
 
-                      fill_color: the polygon or pattern fill color, not premultiplied
-                        by its opacity value
-                      fill_opacity: product of the fill color opacity and opacity due
-                        to partial pixel coverage (e.g., at the edge of the polygon)
-                      q: (input) the background pixel, (output) the composited pixel;
-                        neither is premultiplied by its opacity value
-                      q->opacity: the background pixel opacity
+                    fill_color: the polygon or pattern fill color, not premultiplied
+                    by its opacity value
+                    fill_opacity: product of the fill color opacity and opacity due
+                    to partial pixel coverage (e.g., at the edge of the polygon)
+                    q: (input) the background pixel, (output) the composited pixel;
+                    neither is premultiplied by its opacity value
+                    q->opacity: the background pixel opacity
 
                     The previous version of this code substituted "OpaqueOpacity"
                     for q->opacity if q->opacity was transparent.  I think this was
@@ -6247,9 +6305,9 @@ DrawPolygonPrimitive(Image *image,const DrawInfo *draw_info,
                     {
                       (void) AcquireOnePixelByReference
                         (stroke_pattern,&stroke_color,
-                        (long) (x-stroke_pattern->tile_info.x) % stroke_pattern->columns,
-                        (long) (y-stroke_pattern->tile_info.y) % stroke_pattern->rows,
-                        &image->exception);
+                         (long) (x-stroke_pattern->tile_info.x) % stroke_pattern->columns,
+                         (long) (y-stroke_pattern->tile_info.y) % stroke_pattern->rows,
+                         &image->exception);
                       /* apply the group opacity value to the pattern pixel */
                       stroke_color.opacity = MaxRGB-((MaxRGB-stroke_color.opacity)*(MaxRGB-draw_info->opacity)+(MaxRGB>>1))/MaxRGB;
                     }
@@ -6892,7 +6950,7 @@ DrawRoundLinecap(Image *image,const DrawInfo *draw_info,
 
 static MagickPassFail
 DrawStrokePolygon(Image *image,const DrawInfo *draw_info,
-                  const PrimitiveInfo *primitive_info)
+                  const PrimitiveInfo * restrict primitive_info)
 {
   DrawInfo
     *clone_info;
@@ -6907,14 +6965,15 @@ DrawStrokePolygon(Image *image,const DrawInfo *draw_info,
     *stroke_polygon;
 
   register const PrimitiveInfo
-    *p,
-    *q;
+    * restrict p,
+    * restrict q;
 
   /*
     Draw stroked polygon.
   */
   (void) LogMagickEvent(RenderEvent,GetMagickModule(),
-    "    begin draw-stroke-polygon");
+                        "    begin draw-stroke-polygon"
+                        " (%" MAGICK_SIZE_T_F "u coordinates)", primitive_info->coordinates);
   clone_info=CloneDrawInfo((ImageInfo *) NULL,draw_info);
   clone_info->fill=draw_info->stroke;
   if (clone_info->fill_pattern != (Image *) NULL)
