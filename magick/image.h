@@ -238,23 +238,24 @@ typedef enum
 typedef enum
 {
   UndefinedCompression,
-  NoCompression,
-  BZipCompression,
-  FaxCompression,
-  Group3Compression = FaxCompression,
-  Group4Compression,
-  JPEGCompression,
-  LosslessJPEGCompression,
-  LZWCompression,
-  RLECompression,
-  ZipCompression,
+  NoCompression,                /* Not compressed */
+  BZipCompression,              /* Bzip2 */
+  FaxCompression,               /* Group3 FAX */
+  Group3Compression = FaxCompression, /* Group3 FAX */
+  Group4Compression,            /* Group4 FAX */
+  JPEGCompression,              /* JPEG v1 */
+  LosslessJPEGCompression,      /* Lossless JPEG v1  */
+  LZWCompression,               /* Lempel–Ziv–Welch */
+  RLECompression,               /* Run-length encoded */
+  ZipCompression,               /* Zlib compression */
   LZMACompression,              /* Lempel-Ziv-Markov chain algorithm */
   JPEG2000Compression,          /* ISO/IEC std 15444-1 */
   JBIG1Compression,             /* ISO/IEC std 11544 / ITU-T rec T.82 */
   JBIG2Compression,             /* ISO/IEC std 14492 / ITU-T rec T.88 */
   ZSTDCompression,              /* Facebook's Zstandard compression */
   WebPCompression,              /* Google's WebP compression */
-  LERCCompression               /* ESRI's Limited Error Raster Compression */
+  LERCCompression,              /* ESRI's Limited Error Raster Compression */
+  JXLCompression                /* JPEG-XL */
 } CompressionType;
 
 typedef enum

@@ -1,5 +1,5 @@
 /*
-% Copyright (C) 2008-2025 GraphicsMagick Group
+% Copyright (C) 2008-2026 GraphicsMagick Group
 % SPDX-License-Identifier: MIT
 %
 % This program is covered by multiple licenses, which are described in
@@ -611,6 +611,9 @@ MagickExport const char* CompressionTypeToString(const CompressionType compressi
     case LERCCompression:
       compression_string="LERC";
       break;
+    case JXLCompression:
+      compression_string="JPEG-XL";
+      break;
     }
   return compression_string;
 }
@@ -664,6 +667,9 @@ MagickExport CompressionType StringToCompressionType(const char *option)
     compression_type=WebPCompression;
   else if (LocaleCompare("LERC",option) == 0)
     compression_type=LERCCompression;
+  else if ((LocaleCompare("JXL",option) == 0) ||
+           (LocaleCompare("JPEG-XL",option) == 0))
+    compression_type=JXLCompression;
 
   return compression_type;
 }

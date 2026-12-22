@@ -1,5 +1,8 @@
 2026-12-22  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
+        * magick/image.h, enum_strings.c (CompressionType): Add
+        JXLCompression for JPEG-XL.
+
         * fuzzing/utils.cc (LLVMFuzzerInitialize): Add OSS-Fuzz resource
         limits for Points, Polygons, and PolygonEdges.
 
