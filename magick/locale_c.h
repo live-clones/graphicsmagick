@@ -3,7 +3,7 @@
 
 extern MagickExport const char *GetLocaleMessageFromID(const int) MAGICK_FUNC_CONST;
 
-#define MAX_LOCALE_MSGS 617
+#define MAX_LOCALE_MSGS 619
 
 #define MGK_BlobErrorUnableToCreateBlob 1
 #define MGK_BlobErrorUnableToDeduceImageFormat 2
@@ -449,179 +449,181 @@ extern MagickExport const char *GetLocaleMessageFromID(const int) MAGICK_FUNC_CO
 #define MGK_ResourceLimitErrorNexusPixelWidthLimitExceeded 442
 #define MGK_ResourceLimitErrorNoPixelsDefinedInCache 443
 #define MGK_ResourceLimitErrorPixelCacheAllocationFailed 444
-#define MGK_ResourceLimitErrorProfilesLimitExceeded 445
-#define MGK_ResourceLimitErrorReadLimitExceeded 446
-#define MGK_ResourceLimitErrorUnableToAddColorProfile 447
-#define MGK_ResourceLimitErrorUnableToAddGenericProfile 448
-#define MGK_ResourceLimitErrorUnableToAddIPTCProfile 449
-#define MGK_ResourceLimitErrorUnableToAddOrRemoveProfile 450
-#define MGK_ResourceLimitErrorUnableToAllocateCoefficients 451
-#define MGK_ResourceLimitErrorUnableToAllocateColormap 452
-#define MGK_ResourceLimitErrorUnableToAllocateICCProfile 453
-#define MGK_ResourceLimitErrorUnableToAllocateImage 454
-#define MGK_ResourceLimitErrorUnableToAllocateString 455
-#define MGK_ResourceLimitErrorUnableToAnnotateImage 456
-#define MGK_ResourceLimitErrorUnableToAverageImageSequence 457
-#define MGK_ResourceLimitErrorUnableToCloneDrawingContext 458
-#define MGK_ResourceLimitErrorUnableToCloneImage 459
-#define MGK_ResourceLimitErrorUnableToComputeImageSignature 460
-#define MGK_ResourceLimitErrorUnableToConstituteImage 461
-#define MGK_ResourceLimitErrorUnableToConvertFont 462
-#define MGK_ResourceLimitErrorUnableToConvertStringToTokens 463
-#define MGK_ResourceLimitErrorUnableToCreateColormap 464
-#define MGK_ResourceLimitErrorUnableToCreateColorTransform 465
-#define MGK_ResourceLimitErrorUnableToCreateCommandWidget 466
-#define MGK_ResourceLimitErrorUnableToCreateImageGroup 467
-#define MGK_ResourceLimitErrorUnableToCreateImageMontage 468
-#define MGK_ResourceLimitErrorUnableToCreateXWindow 469
-#define MGK_ResourceLimitErrorUnableToCropImage 470
-#define MGK_ResourceLimitErrorUnableToDespeckleImage 471
-#define MGK_ResourceLimitErrorUnableToDetermineImageClass 472
-#define MGK_ResourceLimitErrorUnableToDetermineTheNumberOfImageColors 473
-#define MGK_ResourceLimitErrorUnableToDitherImage 474
-#define MGK_ResourceLimitErrorUnableToDrawOnImage 475
-#define MGK_ResourceLimitErrorUnableToEdgeImage 476
-#define MGK_ResourceLimitErrorUnableToEmbossImage 477
-#define MGK_ResourceLimitErrorUnableToEnhanceImage 478
-#define MGK_ResourceLimitErrorUnableToFloodfillImage 479
-#define MGK_ResourceLimitErrorUnableToGammaCorrectImage 480
-#define MGK_ResourceLimitErrorUnableToGetBestIconSize 481
-#define MGK_ResourceLimitErrorUnableToGetFromRegistry 482
-#define MGK_ResourceLimitErrorUnableToGetPackageInfo 483
-#define MGK_ResourceLimitErrorUnableToInterpretMSLImage 484
-#define MGK_ResourceLimitErrorUnableToLevelImage 485
-#define MGK_ResourceLimitErrorUnableToMagnifyImage 486
-#define MGK_ResourceLimitErrorUnableToManageColor 487
-#define MGK_ResourceLimitErrorUnableToMapImage 488
-#define MGK_ResourceLimitErrorUnableToMapImageSequence 489
-#define MGK_ResourceLimitErrorUnableToMedianFilterImage 490
-#define MGK_ResourceLimitErrorUnableToMotionBlurImage 491
-#define MGK_ResourceLimitErrorUnableToNoiseFilterImage 492
-#define MGK_ResourceLimitErrorUnableToNormalizeImage 493
-#define MGK_ResourceLimitErrorUnableToOpenColorProfile 494
-#define MGK_ResourceLimitErrorUnableToQuantizeImage 495
-#define MGK_ResourceLimitErrorUnableToQuantizeImageSequence 496
-#define MGK_ResourceLimitErrorUnableToReadTextChunk 497
-#define MGK_ResourceLimitErrorUnableToReadXImage 498
-#define MGK_ResourceLimitErrorUnableToReadXServerColormap 499
-#define MGK_ResourceLimitErrorUnableToResizeImage 500
-#define MGK_ResourceLimitErrorUnableToRotateImage 501
-#define MGK_ResourceLimitErrorUnableToSampleImage 502
-#define MGK_ResourceLimitErrorUnableToScaleImage 503
-#define MGK_ResourceLimitErrorUnableToSegmentImage 504
-#define MGK_ResourceLimitErrorUnableToSelectImage 505
-#define MGK_ResourceLimitErrorUnableToSetImageBackgroundColor 506
-#define MGK_ResourceLimitErrorUnableToSharpenImage 507
-#define MGK_ResourceLimitErrorUnableToShaveImage 508
-#define MGK_ResourceLimitErrorUnableToShearImage 509
-#define MGK_ResourceLimitErrorUnableToSortImageColormap 510
-#define MGK_ResourceLimitErrorUnableToThresholdImage 511
-#define MGK_ResourceLimitErrorUnableToTransformColorspace 512
-#define MGK_ResourceLimitErrorWriteLimitExceeded 513
-#define MGK_ResourceLimitFatalErrorMemoryAllocationFailed 514
-#define MGK_ResourceLimitFatalErrorSemaporeOperationFailed 515
-#define MGK_ResourceLimitFatalErrorUnableToAllocateAscii85Info 516
-#define MGK_ResourceLimitFatalErrorUnableToAllocateCacheInfo 517
-#define MGK_ResourceLimitFatalErrorUnableToAllocateCacheView 518
-#define MGK_ResourceLimitFatalErrorUnableToAllocateColorInfo 519
-#define MGK_ResourceLimitFatalErrorUnableToAllocateDashPattern 520
-#define MGK_ResourceLimitFatalErrorUnableToAllocateDelegateInfo 521
-#define MGK_ResourceLimitFatalErrorUnableToAllocateDrawContext 522
-#define MGK_ResourceLimitFatalErrorUnableToAllocateDrawInfo 523
-#define MGK_ResourceLimitFatalErrorUnableToAllocateDrawingWand 524
-#define MGK_ResourceLimitFatalErrorUnableToAllocateGammaMap 525
-#define MGK_ResourceLimitFatalErrorUnableToAllocateImage 526
-#define MGK_ResourceLimitFatalErrorUnableToAllocateImagePixels 527
-#define MGK_ResourceLimitFatalErrorUnableToAllocateLogInfo 528
-#define MGK_ResourceLimitFatalErrorUnableToAllocateMagicInfo 529
-#define MGK_ResourceLimitFatalErrorUnableToAllocateMagickInfo 530
-#define MGK_ResourceLimitFatalErrorUnableToAllocateMagickMap 531
-#define MGK_ResourceLimitFatalErrorUnableToAllocateModuleInfo 532
-#define MGK_ResourceLimitFatalErrorUnableToAllocateMontageInfo 533
-#define MGK_ResourceLimitFatalErrorUnableToAllocateQuantizeInfo 534
-#define MGK_ResourceLimitFatalErrorUnableToAllocateRandomKernel 535
-#define MGK_ResourceLimitFatalErrorUnableToAllocateRegistryInfo 536
-#define MGK_ResourceLimitFatalErrorUnableToAllocateSemaphoreInfo 537
-#define MGK_ResourceLimitFatalErrorUnableToAllocateString 538
-#define MGK_ResourceLimitFatalErrorUnableToAllocateTypeInfo 539
-#define MGK_ResourceLimitFatalErrorUnableToAllocateWand 540
-#define MGK_ResourceLimitFatalErrorUnableToAnimateImageSequence 541
-#define MGK_ResourceLimitFatalErrorUnableToCloneBlobInfo 542
-#define MGK_ResourceLimitFatalErrorUnableToCloneCacheInfo 543
-#define MGK_ResourceLimitFatalErrorUnableToCloneImage 544
-#define MGK_ResourceLimitFatalErrorUnableToCloneImageInfo 545
-#define MGK_ResourceLimitFatalErrorUnableToConcatenateString 546
-#define MGK_ResourceLimitFatalErrorUnableToConvertText 547
-#define MGK_ResourceLimitFatalErrorUnableToCreateColormap 548
-#define MGK_ResourceLimitFatalErrorUnableToDestroySemaphore 549
-#define MGK_ResourceLimitFatalErrorUnableToDisplayImage 550
-#define MGK_ResourceLimitFatalErrorUnableToEscapeString 551
-#define MGK_ResourceLimitFatalErrorUnableToInitializeSemaphore 552
-#define MGK_ResourceLimitFatalErrorUnableToInterpretMSLImage 553
-#define MGK_ResourceLimitFatalErrorUnableToLockSemaphore 554
-#define MGK_ResourceLimitFatalErrorUnableToObtainRandomEntropy 555
-#define MGK_ResourceLimitFatalErrorUnableToUnlockSemaphore 556
-#define MGK_ResourceLimitWarningMemoryAllocationFailed 557
-#define MGK_StreamErrorImageDoesNotContainTheStreamGeometry 558
-#define MGK_StreamErrorNoStreamHandlerIsDefined 559
-#define MGK_StreamErrorPixelCacheIsNotOpen 560
-#define MGK_StreamErrorUnableToAcquirePixelStream 561
-#define MGK_StreamErrorUnableToSetPixelStream 562
-#define MGK_StreamErrorUnableToSyncPixelStream 563
-#define MGK_StreamFatalErrorDefault 564
-#define MGK_StreamWarningDefault 565
-#define MGK_TypeErrorFontNotSpecified 566
-#define MGK_TypeErrorFontSubstitutionRequired 567
-#define MGK_TypeErrorUnableToGetTypeMetrics 568
-#define MGK_TypeErrorUnableToInitializeFreetypeLibrary 569
-#define MGK_TypeErrorUnableToReadFont 570
-#define MGK_TypeErrorUnrecognizedFontEncoding 571
-#define MGK_TypeFatalErrorDefault 572
-#define MGK_TypeWarningDefault 573
-#define MGK_WandErrorInvalidColormapIndex 574
-#define MGK_WandErrorWandAPINotImplemented 575
-#define MGK_WandErrorWandContainsNoImageIndexs 576
-#define MGK_WandErrorWandContainsNoImages 577
-#define MGK_XServerErrorColorIsNotKnownToServer 578
-#define MGK_XServerErrorNoWindowWithSpecifiedIDExists 579
-#define MGK_XServerErrorStandardColormapIsNotInitialized 580
-#define MGK_XServerErrorUnableToConnectToRemoteDisplay 581
-#define MGK_XServerErrorUnableToCreateBitmap 582
-#define MGK_XServerErrorUnableToCreateColormap 583
-#define MGK_XServerErrorUnableToCreatePixmap 584
-#define MGK_XServerErrorUnableToCreateProperty 585
-#define MGK_XServerErrorUnableToCreateStandardColormap 586
-#define MGK_XServerErrorUnableToDisplayImageInfo 587
-#define MGK_XServerErrorUnableToGetProperty 588
-#define MGK_XServerErrorUnableToGetStandardColormap 589
-#define MGK_XServerErrorUnableToGetVisual 590
-#define MGK_XServerErrorUnableToGrabMouse 591
-#define MGK_XServerErrorUnableToLoadFont 592
-#define MGK_XServerErrorUnableToMatchVisualToStandardColormap 593
-#define MGK_XServerErrorUnableToOpenXServer 594
-#define MGK_XServerErrorUnableToReadXAttributes 595
-#define MGK_XServerErrorUnableToReadXWindowImage 596
-#define MGK_XServerErrorUnrecognizedColormapType 597
-#define MGK_XServerErrorUnrecognizedGravityType 598
-#define MGK_XServerErrorUnrecognizedVisualSpecifier 599
-#define MGK_XServerFatalErrorUnableToAllocateXHints 600
-#define MGK_XServerFatalErrorUnableToCreateCursor 601
-#define MGK_XServerFatalErrorUnableToCreateGraphicContext 602
-#define MGK_XServerFatalErrorUnableToCreateStandardColormap 603
-#define MGK_XServerFatalErrorUnableToCreateTextProperty 604
-#define MGK_XServerFatalErrorUnableToCreateXImage 605
-#define MGK_XServerFatalErrorUnableToCreateXPixmap 606
-#define MGK_XServerFatalErrorUnableToCreateXWindow 607
-#define MGK_XServerFatalErrorUnableToDisplayImage 608
-#define MGK_XServerFatalErrorUnableToDitherImage 609
-#define MGK_XServerFatalErrorUnableToGetPixelInfo 610
-#define MGK_XServerFatalErrorUnableToGetVisual 611
-#define MGK_XServerFatalErrorUnableToLoadFont 612
-#define MGK_XServerFatalErrorUnableToMakeXWindow 613
-#define MGK_XServerFatalErrorUnableToOpenXServer 614
-#define MGK_XServerFatalErrorUnableToViewFonts 615
-#define MGK_XServerWarningUnableToGetVisual 616
-#define MGK_XServerWarningUsingDefaultVisual 617
+#define MGK_ResourceLimitErrorPolygonEdgesLimitExceeded 445
+#define MGK_ResourceLimitErrorPolygonLimitExceeded 446
+#define MGK_ResourceLimitErrorProfilesLimitExceeded 447
+#define MGK_ResourceLimitErrorReadLimitExceeded 448
+#define MGK_ResourceLimitErrorUnableToAddColorProfile 449
+#define MGK_ResourceLimitErrorUnableToAddGenericProfile 450
+#define MGK_ResourceLimitErrorUnableToAddIPTCProfile 451
+#define MGK_ResourceLimitErrorUnableToAddOrRemoveProfile 452
+#define MGK_ResourceLimitErrorUnableToAllocateCoefficients 453
+#define MGK_ResourceLimitErrorUnableToAllocateColormap 454
+#define MGK_ResourceLimitErrorUnableToAllocateICCProfile 455
+#define MGK_ResourceLimitErrorUnableToAllocateImage 456
+#define MGK_ResourceLimitErrorUnableToAllocateString 457
+#define MGK_ResourceLimitErrorUnableToAnnotateImage 458
+#define MGK_ResourceLimitErrorUnableToAverageImageSequence 459
+#define MGK_ResourceLimitErrorUnableToCloneDrawingContext 460
+#define MGK_ResourceLimitErrorUnableToCloneImage 461
+#define MGK_ResourceLimitErrorUnableToComputeImageSignature 462
+#define MGK_ResourceLimitErrorUnableToConstituteImage 463
+#define MGK_ResourceLimitErrorUnableToConvertFont 464
+#define MGK_ResourceLimitErrorUnableToConvertStringToTokens 465
+#define MGK_ResourceLimitErrorUnableToCreateColormap 466
+#define MGK_ResourceLimitErrorUnableToCreateColorTransform 467
+#define MGK_ResourceLimitErrorUnableToCreateCommandWidget 468
+#define MGK_ResourceLimitErrorUnableToCreateImageGroup 469
+#define MGK_ResourceLimitErrorUnableToCreateImageMontage 470
+#define MGK_ResourceLimitErrorUnableToCreateXWindow 471
+#define MGK_ResourceLimitErrorUnableToCropImage 472
+#define MGK_ResourceLimitErrorUnableToDespeckleImage 473
+#define MGK_ResourceLimitErrorUnableToDetermineImageClass 474
+#define MGK_ResourceLimitErrorUnableToDetermineTheNumberOfImageColors 475
+#define MGK_ResourceLimitErrorUnableToDitherImage 476
+#define MGK_ResourceLimitErrorUnableToDrawOnImage 477
+#define MGK_ResourceLimitErrorUnableToEdgeImage 478
+#define MGK_ResourceLimitErrorUnableToEmbossImage 479
+#define MGK_ResourceLimitErrorUnableToEnhanceImage 480
+#define MGK_ResourceLimitErrorUnableToFloodfillImage 481
+#define MGK_ResourceLimitErrorUnableToGammaCorrectImage 482
+#define MGK_ResourceLimitErrorUnableToGetBestIconSize 483
+#define MGK_ResourceLimitErrorUnableToGetFromRegistry 484
+#define MGK_ResourceLimitErrorUnableToGetPackageInfo 485
+#define MGK_ResourceLimitErrorUnableToInterpretMSLImage 486
+#define MGK_ResourceLimitErrorUnableToLevelImage 487
+#define MGK_ResourceLimitErrorUnableToMagnifyImage 488
+#define MGK_ResourceLimitErrorUnableToManageColor 489
+#define MGK_ResourceLimitErrorUnableToMapImage 490
+#define MGK_ResourceLimitErrorUnableToMapImageSequence 491
+#define MGK_ResourceLimitErrorUnableToMedianFilterImage 492
+#define MGK_ResourceLimitErrorUnableToMotionBlurImage 493
+#define MGK_ResourceLimitErrorUnableToNoiseFilterImage 494
+#define MGK_ResourceLimitErrorUnableToNormalizeImage 495
+#define MGK_ResourceLimitErrorUnableToOpenColorProfile 496
+#define MGK_ResourceLimitErrorUnableToQuantizeImage 497
+#define MGK_ResourceLimitErrorUnableToQuantizeImageSequence 498
+#define MGK_ResourceLimitErrorUnableToReadTextChunk 499
+#define MGK_ResourceLimitErrorUnableToReadXImage 500
+#define MGK_ResourceLimitErrorUnableToReadXServerColormap 501
+#define MGK_ResourceLimitErrorUnableToResizeImage 502
+#define MGK_ResourceLimitErrorUnableToRotateImage 503
+#define MGK_ResourceLimitErrorUnableToSampleImage 504
+#define MGK_ResourceLimitErrorUnableToScaleImage 505
+#define MGK_ResourceLimitErrorUnableToSegmentImage 506
+#define MGK_ResourceLimitErrorUnableToSelectImage 507
+#define MGK_ResourceLimitErrorUnableToSetImageBackgroundColor 508
+#define MGK_ResourceLimitErrorUnableToSharpenImage 509
+#define MGK_ResourceLimitErrorUnableToShaveImage 510
+#define MGK_ResourceLimitErrorUnableToShearImage 511
+#define MGK_ResourceLimitErrorUnableToSortImageColormap 512
+#define MGK_ResourceLimitErrorUnableToThresholdImage 513
+#define MGK_ResourceLimitErrorUnableToTransformColorspace 514
+#define MGK_ResourceLimitErrorWriteLimitExceeded 515
+#define MGK_ResourceLimitFatalErrorMemoryAllocationFailed 516
+#define MGK_ResourceLimitFatalErrorSemaporeOperationFailed 517
+#define MGK_ResourceLimitFatalErrorUnableToAllocateAscii85Info 518
+#define MGK_ResourceLimitFatalErrorUnableToAllocateCacheInfo 519
+#define MGK_ResourceLimitFatalErrorUnableToAllocateCacheView 520
+#define MGK_ResourceLimitFatalErrorUnableToAllocateColorInfo 521
+#define MGK_ResourceLimitFatalErrorUnableToAllocateDashPattern 522
+#define MGK_ResourceLimitFatalErrorUnableToAllocateDelegateInfo 523
+#define MGK_ResourceLimitFatalErrorUnableToAllocateDrawContext 524
+#define MGK_ResourceLimitFatalErrorUnableToAllocateDrawInfo 525
+#define MGK_ResourceLimitFatalErrorUnableToAllocateDrawingWand 526
+#define MGK_ResourceLimitFatalErrorUnableToAllocateGammaMap 527
+#define MGK_ResourceLimitFatalErrorUnableToAllocateImage 528
+#define MGK_ResourceLimitFatalErrorUnableToAllocateImagePixels 529
+#define MGK_ResourceLimitFatalErrorUnableToAllocateLogInfo 530
+#define MGK_ResourceLimitFatalErrorUnableToAllocateMagicInfo 531
+#define MGK_ResourceLimitFatalErrorUnableToAllocateMagickInfo 532
+#define MGK_ResourceLimitFatalErrorUnableToAllocateMagickMap 533
+#define MGK_ResourceLimitFatalErrorUnableToAllocateModuleInfo 534
+#define MGK_ResourceLimitFatalErrorUnableToAllocateMontageInfo 535
+#define MGK_ResourceLimitFatalErrorUnableToAllocateQuantizeInfo 536
+#define MGK_ResourceLimitFatalErrorUnableToAllocateRandomKernel 537
+#define MGK_ResourceLimitFatalErrorUnableToAllocateRegistryInfo 538
+#define MGK_ResourceLimitFatalErrorUnableToAllocateSemaphoreInfo 539
+#define MGK_ResourceLimitFatalErrorUnableToAllocateString 540
+#define MGK_ResourceLimitFatalErrorUnableToAllocateTypeInfo 541
+#define MGK_ResourceLimitFatalErrorUnableToAllocateWand 542
+#define MGK_ResourceLimitFatalErrorUnableToAnimateImageSequence 543
+#define MGK_ResourceLimitFatalErrorUnableToCloneBlobInfo 544
+#define MGK_ResourceLimitFatalErrorUnableToCloneCacheInfo 545
+#define MGK_ResourceLimitFatalErrorUnableToCloneImage 546
+#define MGK_ResourceLimitFatalErrorUnableToCloneImageInfo 547
+#define MGK_ResourceLimitFatalErrorUnableToConcatenateString 548
+#define MGK_ResourceLimitFatalErrorUnableToConvertText 549
+#define MGK_ResourceLimitFatalErrorUnableToCreateColormap 550
+#define MGK_ResourceLimitFatalErrorUnableToDestroySemaphore 551
+#define MGK_ResourceLimitFatalErrorUnableToDisplayImage 552
+#define MGK_ResourceLimitFatalErrorUnableToEscapeString 553
+#define MGK_ResourceLimitFatalErrorUnableToInitializeSemaphore 554
+#define MGK_ResourceLimitFatalErrorUnableToInterpretMSLImage 555
+#define MGK_ResourceLimitFatalErrorUnableToLockSemaphore 556
+#define MGK_ResourceLimitFatalErrorUnableToObtainRandomEntropy 557
+#define MGK_ResourceLimitFatalErrorUnableToUnlockSemaphore 558
+#define MGK_ResourceLimitWarningMemoryAllocationFailed 559
+#define MGK_StreamErrorImageDoesNotContainTheStreamGeometry 560
+#define MGK_StreamErrorNoStreamHandlerIsDefined 561
+#define MGK_StreamErrorPixelCacheIsNotOpen 562
+#define MGK_StreamErrorUnableToAcquirePixelStream 563
+#define MGK_StreamErrorUnableToSetPixelStream 564
+#define MGK_StreamErrorUnableToSyncPixelStream 565
+#define MGK_StreamFatalErrorDefault 566
+#define MGK_StreamWarningDefault 567
+#define MGK_TypeErrorFontNotSpecified 568
+#define MGK_TypeErrorFontSubstitutionRequired 569
+#define MGK_TypeErrorUnableToGetTypeMetrics 570
+#define MGK_TypeErrorUnableToInitializeFreetypeLibrary 571
+#define MGK_TypeErrorUnableToReadFont 572
+#define MGK_TypeErrorUnrecognizedFontEncoding 573
+#define MGK_TypeFatalErrorDefault 574
+#define MGK_TypeWarningDefault 575
+#define MGK_WandErrorInvalidColormapIndex 576
+#define MGK_WandErrorWandAPINotImplemented 577
+#define MGK_WandErrorWandContainsNoImageIndexs 578
+#define MGK_WandErrorWandContainsNoImages 579
+#define MGK_XServerErrorColorIsNotKnownToServer 580
+#define MGK_XServerErrorNoWindowWithSpecifiedIDExists 581
+#define MGK_XServerErrorStandardColormapIsNotInitialized 582
+#define MGK_XServerErrorUnableToConnectToRemoteDisplay 583
+#define MGK_XServerErrorUnableToCreateBitmap 584
+#define MGK_XServerErrorUnableToCreateColormap 585
+#define MGK_XServerErrorUnableToCreatePixmap 586
+#define MGK_XServerErrorUnableToCreateProperty 587
+#define MGK_XServerErrorUnableToCreateStandardColormap 588
+#define MGK_XServerErrorUnableToDisplayImageInfo 589
+#define MGK_XServerErrorUnableToGetProperty 590
+#define MGK_XServerErrorUnableToGetStandardColormap 591
+#define MGK_XServerErrorUnableToGetVisual 592
+#define MGK_XServerErrorUnableToGrabMouse 593
+#define MGK_XServerErrorUnableToLoadFont 594
+#define MGK_XServerErrorUnableToMatchVisualToStandardColormap 595
+#define MGK_XServerErrorUnableToOpenXServer 596
+#define MGK_XServerErrorUnableToReadXAttributes 597
+#define MGK_XServerErrorUnableToReadXWindowImage 598
+#define MGK_XServerErrorUnrecognizedColormapType 599
+#define MGK_XServerErrorUnrecognizedGravityType 600
+#define MGK_XServerErrorUnrecognizedVisualSpecifier 601
+#define MGK_XServerFatalErrorUnableToAllocateXHints 602
+#define MGK_XServerFatalErrorUnableToCreateCursor 603
+#define MGK_XServerFatalErrorUnableToCreateGraphicContext 604
+#define MGK_XServerFatalErrorUnableToCreateStandardColormap 605
+#define MGK_XServerFatalErrorUnableToCreateTextProperty 606
+#define MGK_XServerFatalErrorUnableToCreateXImage 607
+#define MGK_XServerFatalErrorUnableToCreateXPixmap 608
+#define MGK_XServerFatalErrorUnableToCreateXWindow 609
+#define MGK_XServerFatalErrorUnableToDisplayImage 610
+#define MGK_XServerFatalErrorUnableToDitherImage 611
+#define MGK_XServerFatalErrorUnableToGetPixelInfo 612
+#define MGK_XServerFatalErrorUnableToGetVisual 613
+#define MGK_XServerFatalErrorUnableToLoadFont 614
+#define MGK_XServerFatalErrorUnableToMakeXWindow 615
+#define MGK_XServerFatalErrorUnableToOpenXServer 616
+#define MGK_XServerFatalErrorUnableToViewFonts 617
+#define MGK_XServerWarningUnableToGetVisual 618
+#define MGK_XServerWarningUsingDefaultVisual 619
 
 #endif
 
@@ -708,19 +710,19 @@ static const SeverityInfo severity_map[] =
     { "Registry/FatalError", 431, RegistryFatalError },
     { "Registry/Warning", 432, RegistryWarning },
     { "Resource/Limit/Error", 433, ResourceLimitError },
-    { "Resource/Limit/FatalError", 513, ResourceLimitFatalError },
-    { "Resource/Limit/Warning", 556, ResourceLimitWarning },
-    { "Stream/Error", 557, StreamError },
-    { "Stream/FatalError", 563, StreamFatalError },
-    { "Stream/Warning", 564, StreamWarning },
-    { "Type/Error", 565, TypeError },
-    { "Type/FatalError", 571, TypeFatalError },
-    { "Type/Warning", 572, TypeWarning },
-    { "Wand/Error", 573, WandError },
-    { "XServer/Error", 577, XServerError },
-    { "XServer/FatalError", 599, XServerFatalError },
-    { "XServer/Warning", 615, XServerWarning },
-    { "", 617, UndefinedException }
+    { "Resource/Limit/FatalError", 515, ResourceLimitFatalError },
+    { "Resource/Limit/Warning", 558, ResourceLimitWarning },
+    { "Stream/Error", 559, StreamError },
+    { "Stream/FatalError", 565, StreamFatalError },
+    { "Stream/Warning", 566, StreamWarning },
+    { "Type/Error", 567, TypeError },
+    { "Type/FatalError", 573, TypeFatalError },
+    { "Type/Warning", 574, TypeWarning },
+    { "Wand/Error", 575, WandError },
+    { "XServer/Error", 579, XServerError },
+    { "XServer/FatalError", 601, XServerFatalError },
+    { "XServer/Warning", 617, XServerWarning },
+    { "", 619, UndefinedException }
   };
 #endif
 
@@ -1177,6 +1179,8 @@ static const MessageInfo message_map[] =
     { "NexusPixelWidthLimitExceeded", MGK_ResourceLimitErrorNexusPixelWidthLimitExceeded },
     { "NoPixelsDefinedInCache", MGK_ResourceLimitErrorNoPixelsDefinedInCache },
     { "PixelCacheAllocationFailed", MGK_ResourceLimitErrorPixelCacheAllocationFailed },
+    { "PolygonEdgesLimitExceeded", MGK_ResourceLimitErrorPolygonEdgesLimitExceeded },
+    { "PolygonLimitExceeded", MGK_ResourceLimitErrorPolygonLimitExceeded },
     { "ProfilesLimitExceeded", MGK_ResourceLimitErrorProfilesLimitExceeded },
     { "ReadLimitExceeded", MGK_ResourceLimitErrorReadLimitExceeded },
     { "UnableToAddColorProfile", MGK_ResourceLimitErrorUnableToAddColorProfile },
@@ -1801,6 +1805,8 @@ static const char message_dat[] =
     "Pixel nexus width limit exceeded (see -limit Width)\0"
     "No pixels defined in cache\0"
     "Pixel cache allocation failed\0"
+    "Polygon edges limit exceeded (see -limit PolygonEdges)\0"
+    "Polygon limit exceeded (see -limit Polygons)\0"
     "Attached profiles limit exceeded (see -limit Profiles)\0"
     "Read limit exceeded (see -limit Read)\0"
     "unable to add ICC Color profile\0"
@@ -2425,178 +2431,180 @@ static const unsigned short message_dat_offsets[] =
     12905,
     12935,
     12990,
-    13028,
-    13060,
+    13035,
     13090,
-    13117,
-    13149,
-    13181,
-    13209,
-    13240,
-    13265,
-    13291,
-    13316,
-    13349,
-    13381,
-    13403,
-    13437,
-    13464,
-    13487,
-    13523,
-    13549,
-    13582,
-    13614,
-    13643,
-    13674,
-    13700,
-    13721,
-    13747,
-    13779,
-    13826,
-    13849,
-    13873,
-    13894,
-    13917,
-    13941,
-    13967,
-    13997,
-    14026,
-    14054,
-    14081,
-    14111,
-    14133,
-    14157,
-    14180,
-    14200,
-    14229,
-    14259,
-    14287,
-    14316,
-    14342,
-    14371,
-    14396,
-    14430,
-    14456,
-    14479,
-    14512,
-    14535,
-    14558,
-    14581,
-    14603,
-    14627,
-    14650,
-    14687,
-    14711,
-    14733,
-    14755,
-    14785,
+    13128,
+    13160,
+    13190,
+    13217,
+    13249,
+    13281,
+    13309,
+    13340,
+    13365,
+    13391,
+    13416,
+    13449,
+    13481,
+    13503,
+    13537,
+    13564,
+    13587,
+    13623,
+    13649,
+    13682,
+    13714,
+    13743,
+    13774,
+    13800,
+    13821,
+    13847,
+    13879,
+    13926,
+    13949,
+    13973,
+    13994,
+    14017,
+    14041,
+    14067,
+    14097,
+    14126,
+    14154,
+    14181,
+    14211,
+    14233,
+    14257,
+    14280,
+    14300,
+    14329,
+    14359,
+    14387,
+    14416,
+    14442,
+    14471,
+    14496,
+    14530,
+    14556,
+    14579,
+    14612,
+    14635,
+    14658,
+    14681,
+    14703,
+    14727,
+    14750,
+    14787,
     14811,
-    14842,
-    14882,
-    14907,
-    14934,
-    14966,
-    14996,
-    15026,
-    15056,
-    15088,
-    15121,
-    15153,
-    15182,
-    15214,
-    15243,
-    15268,
-    15300,
-    15328,
-    15358,
-    15389,
-    15419,
-    15450,
-    15482,
-    15515,
-    15548,
-    15581,
+    14833,
+    14855,
+    14885,
+    14911,
+    14942,
+    14982,
+    15007,
+    15034,
+    15066,
+    15096,
+    15126,
+    15156,
+    15188,
+    15221,
+    15253,
+    15282,
+    15314,
+    15343,
+    15368,
+    15400,
+    15428,
+    15458,
+    15489,
+    15519,
+    15550,
+    15582,
     15615,
-    15641,
-    15670,
-    15694,
-    15727,
-    15753,
-    15780,
-    15802,
-    15829,
-    15858,
-    15881,
-    15907,
-    15935,
-    15959,
-    15983,
-    16014,
-    16044,
-    16069,
-    16121,
-    16148,
-    16173,
-    16216,
-    16245,
-    16269,
-    16300,
-    16327,
-    16355,
+    15648,
+    15681,
+    15715,
+    15741,
+    15770,
+    15794,
+    15827,
+    15853,
+    15880,
+    15902,
+    15929,
+    15958,
+    15981,
+    16007,
+    16035,
+    16059,
+    16083,
+    16114,
+    16144,
+    16169,
+    16221,
+    16248,
+    16273,
+    16316,
+    16345,
     16369,
-    16385,
-    16409,
-    16436,
-    16463,
-    16501,
-    16521,
-    16548,
-    16562,
-    16578,
-    16610,
-    16644,
-    16684,
-    16717,
-    16746,
-    16781,
-    16818,
-    16854,
-    16878,
-    16904,
-    16928,
+    16400,
+    16427,
+    16455,
+    16469,
+    16485,
+    16509,
+    16536,
+    16563,
+    16601,
+    16621,
+    16648,
+    16662,
+    16678,
+    16710,
+    16744,
+    16784,
+    16817,
+    16846,
+    16881,
+    16918,
     16954,
-    16989,
-    17018,
-    17041,
-    17073,
-    17094,
-    17115,
-    17135,
-    17179,
-    17203,
-    17231,
-    17261,
-    17288,
-    17314,
-    17344,
-    17371,
-    17397,
-    17430,
-    17465,
-    17496,
-    17521,
-    17547,
-    17573,
-    17597,
-    17620,
-    17645,
-    17666,
-    17686,
-    17710,
-    17734,
-    17755,
-    17776,
-    17795,
+    16978,
+    17004,
+    17028,
+    17054,
+    17089,
+    17118,
+    17141,
+    17173,
+    17194,
+    17215,
+    17235,
+    17279,
+    17303,
+    17331,
+    17361,
+    17388,
+    17414,
+    17444,
+    17471,
+    17497,
+    17530,
+    17565,
+    17596,
+    17621,
+    17647,
+    17673,
+    17697,
+    17720,
+    17745,
+    17766,
+    17786,
+    17810,
+    17834,
+    17855,
+    17876,
+    17895,
     0
   };
 #endif /* if defined(_INCLUDE_MESSAGE_TABLE_) */

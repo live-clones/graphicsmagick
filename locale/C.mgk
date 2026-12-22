@@ -1660,7 +1660,13 @@
         <Message name="UnableToSetImageBackgroundColor">
           unable to set image background color
         </Message>
-      </Error>
+        <Message name="PolygonLimitExceeded">
+          Polygon limit exceeded (see -limit Polygons)
+        </Message>
+         <Message name="PolygonEdgesLimitExceeded">
+          Polygon edges limit exceeded (see -limit PolygonEdges)
+        </Message>
+     </Error>
       <FatalError>
         <Message name="UnableToAllocateAscii85Info">
           unable to allocate ascii85 info

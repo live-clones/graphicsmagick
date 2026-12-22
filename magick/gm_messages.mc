@@ -2669,6 +2669,18 @@ Pixel cache allocation failed
 .
 
 MessageId       = +1
+SymbolicName    = LimitErrorPolygonEdgesLimitExceeded
+Language        = English
+Polygon edges limit exceeded (see -limit PolygonEdges)
+.
+
+MessageId       = +1
+SymbolicName    = LimitErrorPolygonLimitExceeded
+Language        = English
+Polygon limit exceeded (see -limit Polygons)
+.
+
+MessageId       = +1
 SymbolicName    = LimitErrorProfilesLimitExceeded
 Language        = English
 Attached profiles limit exceeded (see -limit Profiles)

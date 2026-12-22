@@ -32,7 +32,10 @@ typedef enum
   ReadResource,        /* Maximum uncompressed data read from file */
   WriteResource,       /* Maximum uncompressed data written to file */
   ImagesResource,      /* Maximum number of discrete images */
-  ProfilesResource     /* Maximum number of attached profiles per image */
+  ProfilesResource,    /* Maximum number of attached profiles per image */
+  PointsResource,      /* Maximum number of points to allocate in PrimitiveInfo array */
+  PolygonsResource,    /* Maximum number of rendered polygons per image */
+  PolygonEdgesResource /* Maximum number of rendered polygon edges per image */
 } ResourceType;
 
 

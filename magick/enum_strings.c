@@ -1677,6 +1677,12 @@ MagickExport ResourceType StringToResourceType(const char *option)
     resource_type=WriteResource;
   else if (LocaleCompare("Images",option) == 0)
     resource_type=ImagesResource;
+  else if (LocaleCompare("Points",option) == 0)
+    resource_type=PointsResource;
+  else if (LocaleCompare("Polygons",option) == 0)
+    resource_type=PolygonsResource;
+  else if (LocaleCompare("PolygonEdges",option) == 0)
+    resource_type=PolygonEdgesResource;
   return resource_type;
 }
 

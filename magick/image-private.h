@@ -1,5 +1,5 @@
 /*
-  Copyright (C) 2018 - 2022 GraphicsMagick Group
+  Copyright (C) 2018-2026 GraphicsMagick Group
 
   This program is covered by multiple licenses, which are described in
   Copyright.txt. You should have received a copy of Copyright.txt with this
@@ -33,11 +33,21 @@ typedef struct _ImageExtra
   Image
     *clip_mask,       /* Private, clipping mask to apply when updating pixels */
     *composite_mask;  /* Private, compositing mask to apply when updating pixels */
+
+  uint64_t
+    total_polygons,      /* Private, total number of polygons produced thus far */
+    total_polygon_edges; /* Private, total number of polygon edges produced thus far */
 } ImageExtra;
 
 #define ImageGetClipMaskInlined(i) (&i->extra->clip_mask)
 
 #define ImageGetCompositeMaskInlined(i) (&i->extra->composite_mask)
+
+#define ImageIncrementTotalPolygonsInlined(i) (i->extra->total_polygons++)
+
+#define ImageAccessTotalPolygonsInlined(i) i->extra->total_polygons
+
+#define ImageAccessTotalPolygonEdgesInlined(i) i->extra->total_polygon_edges
 
 /*
  * Local Variables:

@@ -1,4 +1,4 @@
-.TH gm 1 "2026/12/14" "GraphicsMagick"
+.TH gm 1 "2026/12/22" "GraphicsMagick"
 .TP
 .in 15
 .in 15
@@ -3355,7 +3355,9 @@ change but was already expected by MagickWand, and ImageMagick since
 August, 2003.
 .TP
 .B "-limit \fI<type> <value>"\fP
-\fRDisk, File, Images, Map, Memory, Pixels, Width, Height, Read, Threads, or Write resource limit
+\fR
+Disk, Files, Height, Images, Map, Memory, Pixels, Points, PolygonEdges, Polygons,
+Profiles, Read, Threads, Width, and Write, resource limit
 
 By default, resource limits are estimated based on the available
 resources and capabilities of the system. The resource limits are
@@ -3405,7 +3407,28 @@ The number of profiles (binary or text blobs) which may be attached to
 an image may be limited by the \fBProfiles\fP limit. This limit may
 be encountered while reading a file format which supports attached
 profiles, or while associating a profile with an image using an
-API.
+API. This may be used to limit the impact of untrustworthy inputs
+which produce many profiles.
+
+The number of simultaneous physical images (not image handles) loaded
+at once may be limited by the \fBImages\fP limit. This helps prevent
+overwhelming memory (or disk) due to excessive simultaneous requests,
+or untrustworthy inputs.
+
+The total number of discrete points generated while rendering a MVG
+(or SVG) file is limited by the \fBPoints\fP limit, although this is
+actually a memory limit. This may be used to help block untrustworthy
+inputs which take too long to render, as well as help reduce memory
+usage.
+
+The total number of polygons handled while rendering a a MVG (or SVG)
+file is limited by the \fBPolygons\fP limit. This may be used to help
+block untrustworthy inputs which take too long to render.
+
+The total number of polygon edges handled while rendering a a MVG (or
+SVG) file is limited by the \fBPolygonEdges\fP limit. This may be
+used to help block untrustworthy inputs which take too long to
+render.
 
 The value argument is an absolute value, but may have standard binary
 suffix characters applied ('K', 'M', 'G', 'T', 'P', 'E') to apply a
@@ -3420,13 +3443,17 @@ environment variables \fBMAGICK_LIMIT_DISK\fP,
 \fBMAGICK_LIMIT_FILES\fP, \fBMAGICK_LIMIT_MAP\fP,
 \fBMAGICK_LIMIT_MEMORY\fP, \fBMAGICK_LIMIT_PIXELS\fP,
 \fBMAGICK_LIMIT_WIDTH\fP, \fBMAGICK_LIMIT_HEIGHT\fP.
-\fBMAGICK_LIMIT_READ\fP, \fBMAGICK_LIMIT_WRITE\fP, and
-\fBOMP_NUM_THREADS\fP may be used to set the limits for disk space,
-open files, memory mapped size, heap memory, per-image pixels, image
-width, image height, bytes read from a file, bytes written to a file,
-and OpenMP threads respectively.
+\fBMAGICK_LIMIT_READ\fP, \fBMAGICK_LIMIT_WRITE\fP,
+\fBMAGICK_LIMIT_IMAGES\fP, \fBMAGICK_LIMIT_PROFILES\fP,
+\fBMAGICK_LIMIT_POINTS\fP, \fBMAGICK_LIMIT_POLYGONS\fP,
+\fBMAGICK_LIMIT_POLYGON_EDGES\fP, and \fBOMP_NUM_THREADS\fP may be
+used to set the limits for disk space, open files, memory mapped size,
+heap memory, per-image pixels, image width, image height, bytes read
+from a file, bytes written to a file, total images, attached profiles,
+rendering points, rendering polygons, rendering polygon edges, and
+OpenMP threads respectively.
 
-Use the option -list resource list the current limits.
+Use the option -list resource to list the current limits.
 .TP
 .B "-linewidth"
 \fRthe line width for subsequent draw operations
@@ -3458,9 +3485,9 @@ supported by the program.
 The \fBMagic\fP option lists the rules used to determine the input
 file format based on the file header.
 
-The \fBModule\fP (or \fBModules\fP) option lists the full mapping
-from magick format specifiers (e.g. "TIFF") to the coder module
-(e.g. "TIFF") which supports the format. Several magick format
+The \fBModule\fP (or \fBModules\fP) option lists the operational
+mapping from magick format specifiers (e.g. "TIFF") to the coder
+module (e.g. "TIFF") which supports the format. Several magick format
 specifiers may lead to the same module.
 
 The \fBModuleMap\fP option lists the configured mapping from from
@@ -5786,7 +5813,8 @@ Options, above.
 \fRthe type of interlacing scheme
 .TP
 .B "-limit \fI<type> <value>"\fP
-\fRDisk, File, Images, Map, Memory, Pixels, Width, Height, Read, Threads, or Write resource limit
+\fR
+Profiles, Read, Threads, Width, and Write, resource limit
 .TP
 .B "-log \fI<string>"\fP
 \fRSpecify format for debug log
@@ -6398,7 +6426,8 @@ Options, above.
 \fRthe type of interlacing scheme
 .TP
 .B "-limit \fI<type> <value>"\fP
-\fRDisk, File, Images, Map, Memory, Pixels, Width, Height, Read, Threads, or Write resource limit
+\fR
+Profiles, Read, Threads, Width, and Write, resource limit
 .TP
 .B "-log \fI<string>"\fP
 \fRSpecify format for debug log
@@ -6582,7 +6611,8 @@ Options, above.
 \fRassign a label to an image
 .TP
 .B "-limit \fI<type> <value>"\fP
-\fRDisk, File, Images, Map, Memory, Pixels, Width, Height, Read, Threads, or Write resource limit
+\fR
+Profiles, Read, Threads, Width, and Write, resource limit
 .TP
 .B "-log \fI<string>"\fP
 \fRSpecify format for debug log
@@ -7627,7 +7657,8 @@ Options, above.
 \fRadjust the level of image contrast
 .TP
 .B "-limit \fI<type> <value>"\fP
-\fRDisk, File, Images, Map, Memory, Pixels, Width, Height, Read, Threads, or Write resource limit
+\fR
+Profiles, Read, Threads, Width, and Write, resource limit
 .TP
 .B "-list \fI<type>"\fP
 \fRthe type of list
@@ -8148,7 +8179,8 @@ Options, above.
 \fRassign a label to an image
 .TP
 .B "-limit \fI<type> <value>"\fP
-\fRDisk, File, Images, Map, Memory, Pixels, Width, Height, Read, Threads, or Write resource limit
+\fR
+Profiles, Read, Threads, Width, and Write, resource limit
 .TP
 .B "-log \fI<string>"\fP
 \fRSpecify format for debug log
@@ -10161,7 +10193,8 @@ Options, above.
 \fRthe type of interlacing scheme
 .TP
 .B "-limit \fI<type> <value>"\fP
-\fRDisk, File, Images, Map, Memory, Pixels, Width, Height, Read, Threads, or Write resource limit
+\fR
+Profiles, Read, Threads, Width, and Write, resource limit
 .TP
 .B "-log \fI<string>"\fP
 \fRSpecify format for debug log
@@ -10311,7 +10344,8 @@ Options, above.
 \fRassign a label to an image
 .TP
 .B "-limit \fI<type> <value>"\fP
-\fRDisk, File, Images, Map, Memory, Pixels, Width, Height, Read, Threads, or Write resource limit
+\fR
+Profiles, Read, Threads, Width, and Write, resource limit
 .TP
 .B "-log \fI<string>"\fP
 \fRSpecify format for debug log
@@ -10622,7 +10656,8 @@ Options, above.
 \fRadjust the level of image contrast
 .TP
 .B "-limit \fI<type> <value>"\fP
-\fRDisk, File, Images, Map, Memory, Pixels, Width, Height, Read, Threads, or Write resource limit
+\fR
+Profiles, Read, Threads, Width, and Write, resource limit
 .TP
 .B "-linewidth"
 \fRthe line width for subsequent draw operations
@@ -11095,7 +11130,8 @@ Options, above.
 \fRassign a label to an image
 .TP
 .B "-limit \fI<type> <value>"\fP
-\fRDisk, File, Images, Map, Memory, Pixels, Width, Height, Read, Threads, or Write resource limit
+\fR
+Profiles, Read, Threads, Width, and Write, resource limit
 .TP
 .B "-log \fI<string>"\fP
 \fRSpecify format for debug log

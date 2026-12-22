@@ -3541,7 +3541,9 @@ width=15><b><font face="Helvetica, Arial"
 ><font color="#00B04F"><font size="+1">
     <a name="details-limit"></a>-limit <i>&lt;type&gt; &lt;value&gt;</i>
 </font></font></font></b></td></tr></table>
-<table width="90%" border="0" cellspacing="0"              cellpadding="8">              <tr><td width="6%"><br></td><td>Disk, File, Images, Map, Memory, Pixels, Width, Height, Read, Threads, or Write resource limit</td></tr></table>
+<table width="90%" border="0" cellspacing="0"              cellpadding="8">              <tr><td width="6%"><br></td><td>
+Disk, Files, Height, Images, Map, Memory, Pixels, Points, PolygonEdges, Polygons,
+Profiles, Read, Threads, Width, and Write, resource limit</td></tr></table>
 <table width="90%" border="0" cellspacing="0"             cellpadding="8">             <tr><td width="6%"><br></td><td><font size="-1">
 By default, resource limits are estimated based on the available
 resources and capabilities of the system. The resource limits are
@@ -3591,7 +3593,28 @@ The number of profiles (binary or text blobs) which may be attached to
 an image may be limited by the <strong>Profiles</strong> limit. This limit may
 be encountered while reading a file format which supports attached
 profiles, or while associating a profile with an image using an
-API.</font></td></tr></table>
+API. This may be used to limit the impact of untrustworthy inputs
+which produce many profiles.</font></td></tr></table>
+<table width="90%" border="0" cellspacing="0"             cellpadding="8">             <tr><td width="6%"><br></td><td><font size="-1">
+The number of simultaneous physical images (not image handles) loaded
+at once may be limited by the <strong>Images</strong> limit. This helps prevent
+overwhelming memory (or disk) due to excessive simultaneous requests,
+or untrustworthy inputs.</font></td></tr></table>
+<table width="90%" border="0" cellspacing="0"             cellpadding="8">             <tr><td width="6%"><br></td><td><font size="-1">
+The total number of discrete points generated while rendering a MVG
+(or SVG) file is limited by the <strong>Points</strong> limit, although this is
+actually a memory limit. This may be used to help block untrustworthy
+inputs which take too long to render, as well as help reduce memory
+usage.</font></td></tr></table>
+<table width="90%" border="0" cellspacing="0"             cellpadding="8">             <tr><td width="6%"><br></td><td><font size="-1">
+The total number of polygons handled while rendering a a MVG (or SVG)
+file is limited by the <strong>Polygons</strong> limit. This may be used to help
+block untrustworthy inputs which take too long to render.</font></td></tr></table>
+<table width="90%" border="0" cellspacing="0"             cellpadding="8">             <tr><td width="6%"><br></td><td><font size="-1">
+The total number of polygon edges handled while rendering a a MVG (or
+SVG) file is limited by the <strong>PolygonEdges</strong> limit. This may be
+used to help block untrustworthy inputs which take too long to
+render.</font></td></tr></table>
 <table width="90%" border="0" cellspacing="0"             cellpadding="8">             <tr><td width="6%"><br></td><td><font size="-1">
 The value argument is an absolute value, but may have standard binary
 suffix characters applied ('K', 'M', 'G', 'T', 'P', 'E') to apply a
@@ -3606,13 +3629,17 @@ environment variables <strong>MAGICK_LIMIT_DISK</strong>,
 <strong>MAGICK_LIMIT_FILES</strong>, <strong>MAGICK_LIMIT_MAP</strong>,
 <strong>MAGICK_LIMIT_MEMORY</strong>, <strong>MAGICK_LIMIT_PIXELS</strong>,
 <strong>MAGICK_LIMIT_WIDTH</strong>, <strong>MAGICK_LIMIT_HEIGHT</strong>.
-<strong>MAGICK_LIMIT_READ</strong>, <strong>MAGICK_LIMIT_WRITE</strong>, and
-<strong>OMP_NUM_THREADS</strong> may be used to set the limits for disk space,
-open files, memory mapped size, heap memory, per-image pixels, image
-width, image height, bytes read from a file, bytes written to a file,
-and OpenMP threads respectively.</font></td></tr></table>
+<strong>MAGICK_LIMIT_READ</strong>, <strong>MAGICK_LIMIT_WRITE</strong>,
+<strong>MAGICK_LIMIT_IMAGES</strong>, <strong>MAGICK_LIMIT_PROFILES</strong>,
+<strong>MAGICK_LIMIT_POINTS</strong>, <strong>MAGICK_LIMIT_POLYGONS</strong>,
+<strong>MAGICK_LIMIT_POLYGON_EDGES</strong>, and <strong>OMP_NUM_THREADS</strong> may be
+used to set the limits for disk space, open files, memory mapped size,
+heap memory, per-image pixels, image width, image height, bytes read
+from a file, bytes written to a file, total images, attached profiles,
+rendering points, rendering polygons, rendering polygon edges, and
+OpenMP threads respectively.</font></td></tr></table>
 <table width="90%" border="0" cellspacing="0"             cellpadding="8">             <tr><td width="6%"><br></td><td><font size="-1">
-Use the option <tt>-list resource</tt> list the current limits.</font></td></tr></table>
+Use the option <tt>-list resource</tt> to list the current limits.</font></td></tr></table>
 <table BORDER=0 WIDTH="94%">
 <tr>
 <td width="3%"><br></td> 
@@ -3660,9 +3687,9 @@ supported by the program.</font></td></tr></table>
 The <strong>Magic</strong> option lists the rules used to determine the input
 file format based on the file header.</font></td></tr></table>
 <table width="90%" border="0" cellspacing="0"             cellpadding="8">             <tr><td width="6%"><br></td><td><font size="-1">
-The <strong>Module</strong> (or <strong>Modules</strong>) option lists the full mapping
-from magick format specifiers (e.g. "TIFF") to the coder module
-(e.g. "TIFF") which supports the format. Several magick format
+The <strong>Module</strong> (or <strong>Modules</strong>) option lists the operational
+mapping from magick format specifiers (e.g. "TIFF") to the coder
+module (e.g. "TIFF") which supports the format. Several magick format
 specifiers may lead to the same module.</font></td></tr></table>
 <table width="90%" border="0" cellspacing="0"             cellpadding="8">             <tr><td width="6%"><br></td><td><font size="-1">
 The <strong>ModuleMap</strong> option lists the configured mapping from from

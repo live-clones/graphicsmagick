@@ -74,7 +74,7 @@
 
 /* Maximum number of points to allocate in PrimitiveInfo array */
 #if !defined(PRIMITIVE_INFO_POINTS_MAX)
-#  define PRIMITIVE_INFO_POINTS_MAX ((~((size_t)0)) >> 8)
+#define PRIMITIVE_INFO_POINTS_MAX ((size_t) GetMagickResourceLimit(PointsResource))
 #endif /* !defined(PRIMITIVE_INFO_POINTS_MAX) */
 
 /* Maximum expansion ratio due to use of "use" and "class" */
@@ -87,31 +87,14 @@
 #  define MINIMUM_DASH_LENGTH 0.001
 #endif /* if !defined(MINIMUM_DASH_LENGTH) */
 
-/* TBD: Maximum number of polygons (allowed number of calls to DrawPolygonPrimitive() */
-#if !defined(MAXIMUM_POLYGONS)
-#  if defined(FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION)
-#    define MAXIMUM_POLYGONS 1024
-#  else
-#    define MAXIMUM_POLYGONS 1038336
-#  endif
-#endif /* MAXIMUM_POLYGONS */
-
 /* Maximum number of polygon coordinates (polygon coodinates for one polygon) */
 #if !defined(MAXIMUM_POLYGON_COORDINATES)
-#  if defined(FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION)
-#    define MAXIMUM_POLYGON_COORDINATES (67108864/1024) /* OSS-Fuzz */
-#  else
-#    define MAXIMUM_POLYGON_COORDINATES 67108864 /* 64 MiB */
-#  endif
+#  define MAXIMUM_POLYGON_COORDINATES 67108864 /* 64 MiB */
 #endif /* if !defined(MAXIMUM_POLYGON_COORDINATES) */
 
 /* Maximum number of dash segments (DrawDashPolygon()) */
 #if !defined(MAXIMUM_DASH_SEGMENTS)
-#  if defined(FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION)
-#    define  MAXIMUM_DASH_SEGMENTS (4194304/1024) /* OSS-Fuzz */
-#  else
-#    define  MAXIMUM_DASH_SEGMENTS 4194304
-#  endif
+#  define  MAXIMUM_DASH_SEGMENTS 4194304
 #endif /* if !defined(MAXIMUM_DASH_SEGMENTS) */
 
 /* Largest double value which can be converted to a long and survive AbsoluteValue() */
@@ -5443,6 +5426,15 @@ DrawImage(Image *image,const DrawInfo *draw_info)
   /*
     Free resources.
   */
+#if 1
+  if (image)
+    (void) LogMagickEvent(RenderEvent,GetMagickModule(),
+                          "     %p total polygons = %" PRIu64 ", total polygon edges = %" PRIu64,
+                          image,
+                          ImageAccessTotalPolygonsInlined(image),
+                          ImageAccessTotalPolygonEdgesInlined(image));
+#endif
+
   DrawImageRecurseOut(image);
   MagickFreeResourceLimitedMemory(char *,token);
   MagickFreeResourceLimitedMemory(PrimitiveInfo *,primitive_info);
@@ -5879,7 +5871,9 @@ DrawPolygonPrimitive(Image *image,const DrawInfo *draw_info,
     i;
 
   magick_uint64_t
-    total_pixels;
+    total_pixels,
+    total_polygon_edges,
+    total_polygons;
 
   MagickPassFail
     status = MagickPass;
@@ -5900,6 +5894,17 @@ DrawPolygonPrimitive(Image *image,const DrawInfo *draw_info,
   if (primitive_info->coordinates <= 1)   /* Single point polygons have zero area; don't draw */
     return(MagickPass);
 
+  /*
+    Increment total polygons count
+  */
+  total_polygons=(ImageAccessTotalPolygonsInlined(image)++);
+  if (total_polygons > (magick_uint64_t) GetMagickResourceLimit(PolygonsResource))
+    {
+      ThrowException3(&image->exception,ResourceLimitError,PolygonLimitExceeded,
+                      UnableToDrawOnImage);
+      return MagickFail;
+    }
+
   {
     PathInfo
       * restrict path_info;
@@ -5909,19 +5914,34 @@ DrawPolygonPrimitive(Image *image,const DrawInfo *draw_info,
     return MagickFail;
 
     polygon_info=ConvertPathToPolygon(path_info,&image->exception);
+    MagickFreeResourceLimitedMemory(PathInfo *,path_info);
     if (polygon_info == (PolygonInfo *) NULL)
       {
-        MagickFreeResourceLimitedMemory(PathInfo *,path_info);
         ThrowException3(&image->exception,ResourceLimitError,MemoryAllocationFailed,
                         UnableToDrawOnImage);
         return MagickFail;
       }
-    MagickFreeResourceLimitedMemory(PathInfo *,path_info);
   }
 
   (void) LogMagickEvent(RenderEvent,GetMagickModule(),
                         "      polygon info has %" MAGICK_SIZE_T_F "u edges",
                         polygon_info->number_edges);
+
+  total_polygon_edges=(ImageAccessTotalPolygonEdgesInlined(image) += polygon_info->number_edges);
+  if (total_polygon_edges > (magick_uint64_t) GetMagickResourceLimit(PolygonEdgesResource))
+    {
+      ThrowException3(&image->exception,ResourceLimitError,PolygonEdgesLimitExceeded,
+                      UnableToDrawOnImage);
+      return MagickFail;
+    }
+
+#if 1
+  (void) LogMagickEvent(RenderEvent,GetMagickModule(),
+                        "     %p total polygons = %" PRIu64 ", total polygon edges = %" PRIu64,
+                        image,
+                        ImageAccessTotalPolygonsInlined(image),
+                        ImageAccessTotalPolygonEdgesInlined(image));
+#endif
 
   if (0) /* DEBUG ??? */
     if ((status=DrawBoundingRectangles(image,draw_info,polygon_info)) == MagickFail)

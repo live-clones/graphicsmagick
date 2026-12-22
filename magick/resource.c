@@ -67,9 +67,9 @@ typedef enum
 typedef struct _ResourceInfo
 {
   const char
-    name[9],
+    name[14],
     units[2],
-    env[22];
+    env[27];
 
   magick_intmax_t
     value;
@@ -97,19 +97,22 @@ typedef struct _ResourceInfo
 #define PIXEL_LIMIT (INT_MAX/(sizeof(PixelPacket)))
 static ResourceInfo resource_info[] =
   {
-   { "",         "",  "",                      0, 0,    MagickResourceInfinity, 0, AbsoluteLimit,  0 },
-   { "disk",     "B", "MAGICK_LIMIT_DISK",     0, 0,    MagickResourceInfinity, 0, SummationLimit, 0 },
-   { "files",    "",  "MAGICK_LIMIT_FILES",    0, 0,    256,                    0, SummationLimit, 0 },
-   { "map",      "B", "MAGICK_LIMIT_MAP",      0, 0,    MagickResourceInfinity, 0, SummationLimit, 0 },
-   { "memory",   "B", "MAGICK_LIMIT_MEMORY",   0, 0,    MagickResourceInfinity, 0, SummationLimit, 0 },
-   { "pixels",   "P", "MAGICK_LIMIT_PIXELS",   0, 1,    MagickResourceInfinity, 0, AbsoluteLimit,  0 },
-   { "threads",  "",  "OMP_NUM_THREADS",       1, 1,    MagickResourceInfinity, 0, AbsoluteLimit,  0 },
-   { "width",    "P", "MAGICK_LIMIT_WIDTH",    0, 1,    PIXEL_LIMIT,            0, AbsoluteLimit,  0 },
-   { "height",   "P", "MAGICK_LIMIT_HEIGHT",   0, 1,    PIXEL_LIMIT,            0, AbsoluteLimit,  0 },
-   { "read",     "B", "MAGICK_LIMIT_READ",     0, 4096, MagickResourceInfinity, 0, AbsoluteLimit,  0 },
-   { "write",    "B", "MAGICK_LIMIT_WRITE",    0, 4096, MagickResourceInfinity, 0, AbsoluteLimit,  0 },
-   { "images",   "",  "MAGICK_LIMIT_IMAGES",   0, 0,    MagickResourceInfinity, 0, SummationLimit, 0 },
-   { "profiles", "",  "MAGICK_LIMIT_PROFILES", 0, 1,    256,                    0, AbsoluteLimit,  0 }
+   { "",              "",  "",                           0, 0,    MagickResourceInfinity, 0, AbsoluteLimit,  0 },
+   { "Disk",          "B", "MAGICK_LIMIT_DISK",          0, 0,    MagickResourceInfinity, 0, SummationLimit, 0 },
+   { "Files",         "",  "MAGICK_LIMIT_FILES",         0, 0,    256,                    0, SummationLimit, 0 },
+   { "Map",           "B", "MAGICK_LIMIT_MAP",           0, 0,    MagickResourceInfinity, 0, SummationLimit, 0 },
+   { "Memory",        "B", "MAGICK_LIMIT_MEMORY",        0, 0,    MagickResourceInfinity, 0, SummationLimit, 0 },
+   { "Pixels",        "P", "MAGICK_LIMIT_PIXELS",        0, 1,    MagickResourceInfinity, 0, AbsoluteLimit,  0 },
+   { "Threads",       "",  "OMP_NUM_THREADS",            1, 1,    MagickResourceInfinity, 0, AbsoluteLimit,  0 },
+   { "Width",         "P", "MAGICK_LIMIT_WIDTH",         0, 1,    PIXEL_LIMIT,            0, AbsoluteLimit,  0 },
+   { "Height",        "P", "MAGICK_LIMIT_HEIGHT",        0, 1,    PIXEL_LIMIT,            0, AbsoluteLimit,  0 },
+   { "Read",          "B", "MAGICK_LIMIT_READ",          0, 4096, MagickResourceInfinity, 0, AbsoluteLimit,  0 },
+   { "Write",         "B", "MAGICK_LIMIT_WRITE",         0, 4096, MagickResourceInfinity, 0, AbsoluteLimit,  0 },
+   { "Images",        "",  "MAGICK_LIMIT_IMAGES",        0, 0,    MagickResourceInfinity, 0, SummationLimit, 0 },
+   { "Profiles",      "",  "MAGICK_LIMIT_PROFILES",      0, 1,    256,                    0, AbsoluteLimit,  0 },
+   { "Points",        "",  "MAGICK_LIMIT_POINTS",        0, 1,    ((~((size_t)0)) >> 8),  0, AbsoluteLimit,  0 },
+   { "Polygons",      "",  "MAGICK_LIMIT_POLYGONS",      0, 1,    3129,                   0, AbsoluteLimit,  0 },
+   { "PolygonEdges",  "",  "MAGICK_LIMIT_POLYGON_EDGES", 0, 1,    11981,                  0, AbsoluteLimit,  0 }
   };
 
 /*
@@ -476,7 +479,13 @@ MagickExport void InitializeMagickResources(void)
     max_height=-1,
     max_read=-1,
     max_write=-1,
-    max_images=-1;
+    max_images=-1,
+
+    max_profiles=-1,
+    max_points=-1,
+    max_polygons=-1,
+    max_polygon_edges=-1;
+
 
   size_t
     index;
@@ -684,6 +693,18 @@ MagickExport void InitializeMagickResources(void)
     if ((envp=getenv("MAGICK_LIMIT_IMAGES")))
       max_images=MagickSizeStrToInt64(envp,1024);
 
+    if ((envp=getenv("MAGICK_LIMIT_PROFILES")))
+      max_profiles=MagickSizeStrToInt64(envp,1024);
+
+    if ((envp=getenv("MAGICK_LIMIT_POINTS")))
+      max_points=MagickSizeStrToInt64(envp,1024);
+
+    if ((envp=getenv("MAGICK_LIMIT_POLYGONS")))
+      max_polygons=MagickSizeStrToInt64(envp,1024);
+
+    if ((envp=getenv("MAGICK_LIMIT_POLYGON_EDGES")))
+      max_polygon_edges=MagickSizeStrToInt64(envp,1024);
+
 #if defined(HAVE_OPENMP)
     max_threads=omp_get_num_procs();
     (void) LogMagickEvent(ResourceEvent,GetMagickModule(),
@@ -796,6 +817,14 @@ MagickExport void InitializeMagickResources(void)
     (void) SetMagickResourceLimit(WriteResource,max_write);
   if (max_images >= 0)
     (void) SetMagickResourceLimit(ImagesResource,max_images);
+  if (max_profiles >= 0)
+    (void) SetMagickResourceLimit(ProfilesResource,max_images);
+  if (max_points >= 0)
+    (void) SetMagickResourceLimit(PointsResource,max_images);
+  if (max_polygons >= 0)
+    (void) SetMagickResourceLimit(PolygonsResource,max_polygons);
+  if (max_polygon_edges >= 0)
+    (void) SetMagickResourceLimit(PolygonEdgesResource,max_polygon_edges);
 }
 
 /*
@@ -971,7 +1000,7 @@ MagickExport MagickPassFail ListMagickResourceInfo(FILE *file,
 
       (void) strlcpy(environment,resource_info[index].env,sizeof(environment));
 
-      fprintf(file,"%8s: %10s (%s)\n", heading, limit, environment);
+      fprintf(file,"%14s: %10s (%s)\n", heading, limit, environment);
       UnlockSemaphoreInfo(resource_info[index].semaphore);
     }
   fprintf(file,

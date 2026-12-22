@@ -3429,10 +3429,11 @@ August, 2003.</pp>
 <utils apps=animate,compare,composite,convert,display,identify,import,mogrify,montage>
 <dopt>-limit <type> <value></opt>
 
-<abs>Disk, File, Images, Map, Memory, Pixels, Width, Height, Read, Threads, or Write resource limit</abs>
+<abs>
+Disk, Files, Height, Images, Map, Memory, Pixels, Points, PolygonEdges, Polygons,
+Profiles, Read, Threads, Width, and Write, resource limit</abs>
 
 <pp>
-
 By default, resource limits are estimated based on the available
 resources and capabilities of the system. The resource limits are
 <s>Disk</s>, maximum total disk space consumed; <s>File</s>, maximum
@@ -3486,7 +3487,32 @@ The number of profiles (binary or text blobs) which may be attached to
 an image may be limited by the <s>Profiles</s> limit. This limit may
 be encountered while reading a file format which supports attached
 profiles, or while associating a profile with an image using an
-API.</pp>
+API. This may be used to limit the impact of untrustworthy inputs
+which produce many profiles.</pp>
+
+<pp>
+The number of simultaneous physical images (not image handles) loaded
+at once may be limited by the <s>Images</s> limit. This helps prevent
+overwhelming memory (or disk) due to excessive simultaneous requests,
+or untrustworthy inputs.</pp>
+
+<pp>
+The total number of discrete points generated while rendering a MVG
+(or SVG) file is limited by the <s>Points</s> limit, although this is
+actually a memory limit. This may be used to help block untrustworthy
+inputs which take too long to render, as well as help reduce memory
+usage.</pp>
+
+<pp>
+The total number of polygons handled while rendering a a MVG (or SVG)
+file is limited by the <s>Polygons</s> limit. This may be used to help
+block untrustworthy inputs which take too long to render.</pp>
+
+<pp>
+The total number of polygon edges handled while rendering a a MVG (or
+SVG) file is limited by the <s>PolygonEdges</s> limit. This may be
+used to help block untrustworthy inputs which take too long to
+render.</pp>
 
 <pp>
 The value argument is an absolute value, but may have standard binary
@@ -3496,21 +3522,25 @@ characters are ignored. For example, <tt>'-limit Pixels 10MP'</tt> limits
 the maximum image size to 10 megapixels and <tt>'-limit memory 32MB
 -limit map 64MB'</tt> limits memory and memory mapped files to 32
 megabytes and 64 megabytes respectively.</pp>
-<pp>
 
+<pp>
 Resource limits may also be set using environment variables. The
 environment variables <s>MAGICK_LIMIT_DISK</s>,
 <s>MAGICK_LIMIT_FILES</s>, <s>MAGICK_LIMIT_MAP</s>,
 <s>MAGICK_LIMIT_MEMORY</s>, <s>MAGICK_LIMIT_PIXELS</s>,
 <s>MAGICK_LIMIT_WIDTH</s>, <s>MAGICK_LIMIT_HEIGHT</s>.
-<s>MAGICK_LIMIT_READ</s>, <s>MAGICK_LIMIT_WRITE</s>, and
-<s>OMP_NUM_THREADS</s> may be used to set the limits for disk space,
-open files, memory mapped size, heap memory, per-image pixels, image
-width, image height, bytes read from a file, bytes written to a file,
-and OpenMP threads respectively.</pp>
+<s>MAGICK_LIMIT_READ</s>, <s>MAGICK_LIMIT_WRITE</s>,
+<s>MAGICK_LIMIT_IMAGES</s>, <s>MAGICK_LIMIT_PROFILES</s>,
+<s>MAGICK_LIMIT_POINTS</s>, <s>MAGICK_LIMIT_POLYGONS</s>,
+<s>MAGICK_LIMIT_POLYGON_EDGES</s>, and <s>OMP_NUM_THREADS</s> may be
+used to set the limits for disk space, open files, memory mapped size,
+heap memory, per-image pixels, image width, image height, bytes read
+from a file, bytes written to a file, total images, attached profiles,
+rendering points, rendering polygons, rendering polygon edges, and
+OpenMP threads respectively.</pp>
 
 <pp>
-Use the option <tt>-list resource</tt> list the current limits.</pp>
+Use the option <tt>-list resource</tt> to list the current limits.</pp>
 
 </utils>
 
