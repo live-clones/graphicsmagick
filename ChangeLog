@@ -1,3 +1,10 @@
+2026-12-23  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
+
+        * coders/tiff.c (CompressionSupported): Add compile-time "support"
+        for JPEG2000 and JPEG-XL, which are now in development libtiff.
+        In fact, this "support" has not been tested yet, and many features
+        should be added to pass parameters for compression.
+
 2026-12-22  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
         * magick/image.h, enum_strings.c (CompressionType): Add

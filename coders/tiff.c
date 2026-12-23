@@ -510,7 +510,26 @@ CompressionSupported(const CompressionType compression,
       }
     case JPEG2000Compression:
       {
+         /*
+           Compression COMPRESSION_JP2000(34712) Leadtools by default.
+           Also possible compression (33005) for 8-bit RGB images.
+           Also possible decode of Aperio YCbCr JPEG 2000 (33003).
+           Also possible decompression of 33004.
+         */
         strlcpy(compression_name,"JPEG2000",sizeof_compression_name);
+#if defined(COMPRESSION_JP2000)
+        compress_tag=COMPRESSION_JP2000;
+        status=MagickTrue;
+#endif /* if defined(COMPRESSION_JP2000) */
+        break;
+      }
+    case JXLCompression:
+      {
+        strlcpy(compression_name,"JPEG-XL",sizeof_compression_name);
+#if defined(COMPRESSION_JXL)
+        compress_tag=COMPRESSION_JXL;
+        status=MagickTrue;
+#endif /* if defined(COMPRESSION_JXL) */
         break;
       }
     case LERCCompression:
@@ -519,7 +538,7 @@ CompressionSupported(const CompressionType compression,
 #if defined(COMPRESSION_LERC)
         compress_tag=COMPRESSION_LERC;
         status=MagickTrue;
-#endif
+#endif /* if defined(COMPRESSION_LERC) */
         break;
       }
     case LosslessJPEGCompression:
