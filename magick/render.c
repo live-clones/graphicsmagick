@@ -5864,7 +5864,7 @@ DrawPolygonPrimitive(Image *image,const DrawInfo *draw_info,
   ThreadViewDataSet
     * restrict polygon_set = (ThreadViewDataSet *) NULL;
 
-  const PolygonInfo
+  PolygonInfo
     * restrict polygon_info;
 
   register size_t
@@ -6008,8 +6008,7 @@ DrawPolygonPrimitive(Image *image,const DrawInfo *draw_info,
       (void) LogMagickEvent(RenderEvent,GetMagickModule(),
                             "      object bounds: %g,%g - %g,%g are completely outside image!",
                             bounds.x1,bounds.y1,bounds.x2,bounds.y2);
-      DestroyThreadViewDataSet(polygon_set);
-      polygon_set = (ThreadViewDataSet *) NULL;
+      DestroyPolygonInfo(polygon_info);
       return(MagickPass);
     }
   bounds.x1=bounds.x1 <= 0.0 ? 0.0 : bounds.x1 >= image->columns-1 ?
@@ -6027,6 +6026,7 @@ DrawPolygonPrimitive(Image *image,const DrawInfo *draw_info,
       (void) LogMagickEvent(RenderEvent,GetMagickModule(),
                             "      object bounds: %g,%g - %g,%g are too small to render",
                             bounds.x1,bounds.y1,bounds.x2,bounds.y2);
+      DestroyPolygonInfo(polygon_info);
       return(MagickPass);
     }
 
@@ -6117,7 +6117,7 @@ DrawPolygonPrimitive(Image *image,const DrawInfo *draw_info,
       }
   }
 
-  polygon_info=(const PolygonInfo *) AccessThreadViewData(polygon_set);
+  polygon_info=(PolygonInfo *) AccessThreadViewData(polygon_set);
 
   (void) LogMagickEvent(RenderEvent,GetMagickModule(),"    begin draw-polygon");
 

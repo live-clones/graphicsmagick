@@ -1,5 +1,10 @@
 2026-12-23  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
+        * magick/render.c (DrawPolygonPrimitive): Free 'polygon_info' in
+        short-circuit cases where the polygon is not rendered. Should fix
+        OSS-Fuzz 599980968 "graphicsmagick:coder_MVG_fuzzer: Direct-leak
+        in MagickMalloc". This issue was added recently.
+
         * coders/dcm.c (ReadDCMImage): Detect failures in
         DCM_RLE_ReadByte() and quit reader loops immediately. Return Image
         pointer from coder.  Should resolve OSS-Fuzz 599828315
