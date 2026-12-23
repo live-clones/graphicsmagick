@@ -1,5 +1,10 @@
 2026-12-23  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
+        * coders/dcm.c (ReadDCMImage): Detect failures in
+        DCM_RLE_ReadByte() and quit reader loops immediately. Return Image
+        pointer from coder.  Should resolve OSS-Fuzz 599828315
+        "graphicsmagick:coder_DCM_fuzzer: Timeout in coder_DCM_fuzzer".
+
         * coders/tiff.c (CompressionSupported): Add compile-time "support"
         for JPEG2000 and JPEG-XL, which are now in development libtiff.
         In fact, this "support" has not been tested yet, and many features

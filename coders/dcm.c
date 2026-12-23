@@ -6835,6 +6835,14 @@ static MagickPassFail DCM_ReadPaletteImage(Image *image,DicomStream *dcm,Excepti
                   index&=0xfff;
                 }
             }
+
+          /*
+            DCM_RLE_ReadByte() reports errors by throwing an
+            exception. Quit immediately.
+          */
+          if (image->exception.severity > UndefinedException)
+            return MagickFail;
+
           index&=dcm->max_value_in;
           if (dcm->rescaling == DCM_RS_PRE)
             {
@@ -6957,6 +6965,14 @@ static MagickPassFail DCM_ReadGrayscaleImage(Image *image,DicomStream *dcm,Excep
                   index&=0xfff;
                 }
             }
+
+          /*
+            DCM_RLE_ReadByte() reports errors by throwing an
+            exception. Quit immediately.
+          */
+          if (image->exception.severity > UndefinedException)
+            return MagickFail;
+
           index&=dcm->max_value_in;
           if (dcm->rescaling == DCM_RS_POST)
             {
@@ -7069,6 +7085,14 @@ static MagickPassFail DCM_ReadPlanarRGBImage(Image *image,DicomStream *dcm,Excep
                       q->opacity=ScaleCharToQuantum((Quantum)(MaxRGB-ScaleCharToQuantum(ReadBlobByte(image))));
                     break;
                 }
+
+              /*
+                DCM_RLE_ReadByte() reports errors by throwing an
+                exception. Quit immediately.
+              */
+              if (image->exception.severity > UndefinedException)
+                return MagickFail;
+
               if (EOFBlob(image))
                 {
                   ThrowException(exception,CorruptImageError,UnexpectedEndOfFile,image->filename);
@@ -7157,6 +7181,14 @@ static MagickPassFail DCM_ReadRGBImage(Image *image,DicomStream *dcm,ExceptionIn
                   blue=dcm->funcReadShort(image);
                 }
             }
+
+          /*
+            DCM_RLE_ReadByte() reports errors by throwing an
+            exception. Quit immediately.
+          */
+          if (image->exception.severity > UndefinedException)
+            return MagickFail;
+
           /* Apply mask to assure value bits are in range */
           red&=dcm->max_value_in;
           green&=dcm->max_value_in;
@@ -7753,29 +7785,13 @@ static Image *ReadDCMImage(const ImageInfo *image_info,ExceptionInfo *exception)
   */
  dcm_read_failure:
   DCM_DestroyDCM(&dcm);
-  if (status != MagickFail)
+  if (image != (Image *) NULL)
     {
-      /* It is possible to have success status yet have no image */
-      if (image != (Image *) NULL)
-        {
-          while (image->previous != (Image *) NULL)
-            image=image->previous;
-          CloseBlob(image);
-          return(image);
-        }
-      else
-        {
-          ThrowException(exception,CorruptImageError,
-                         ImageFileDoesNotContainAnyImageData,
-                         image_info->filename);
-          return (Image *) NULL;
-        }
+      while (image->previous != (Image *) NULL)
+        image=image->previous;
+      CloseBlob(image);
     }
-  else
-    {
-      DestroyImageList(image);
-      return((Image *) NULL);
-    }
+  return image;
 }
 
 /*
