@@ -457,7 +457,7 @@ CompressionSupported(const CompressionType compression,
       }
     case NoCompression:
       {
-        strlcpy(compression_name,"No",sizeof_compression_name);
+        strlcpy(compression_name,"None",sizeof_compression_name);
         compress_tag=COMPRESSION_NONE;
         status=MagickTrue;
         break;
@@ -467,9 +467,9 @@ CompressionSupported(const CompressionType compression,
         strlcpy(compression_name,"BZip",sizeof_compression_name);
         break;
       }
-    case FaxCompression:
+    case Group3Compression:
       {
-        strlcpy(compression_name,"Group3 FAX",sizeof_compression_name);
+        strlcpy(compression_name,"Group3/Fax",sizeof_compression_name);
 #if defined(COMPRESSION_CCITTFAX3)
         compress_tag=COMPRESSION_CCITTFAX3;
         status=MagickTrue;
@@ -478,7 +478,7 @@ CompressionSupported(const CompressionType compression,
       }
     case Group4Compression:
       {
-        strlcpy(compression_name,"Group4 FAX",sizeof_compression_name);
+        strlcpy(compression_name,"Group4",sizeof_compression_name);
 #if defined(COMPRESSION_CCITTFAX4)
         compress_tag=COMPRESSION_CCITTFAX4;
         status=MagickTrue;
@@ -543,7 +543,7 @@ CompressionSupported(const CompressionType compression,
       }
     case LosslessJPEGCompression:
       {
-        strlcpy(compression_name,"Lossless JPEG",sizeof_compression_name);
+        strlcpy(compression_name,"LosslessJPEG",sizeof_compression_name);
         break;
       }
     case LZMACompression:
@@ -566,7 +566,7 @@ CompressionSupported(const CompressionType compression,
       }
     case RLECompression:
       {
-        strlcpy(compression_name,"Macintosh RLE (Packbits)",sizeof_compression_name);
+        strlcpy(compression_name,"RLE",sizeof_compression_name);
 #if defined(COMPRESSION_PACKBITS)
         compress_tag=COMPRESSION_PACKBITS;
         status=MagickTrue;
@@ -584,7 +584,7 @@ CompressionSupported(const CompressionType compression,
       }
     case ZipCompression:
       {
-        strlcpy(compression_name,"Adobe Deflate",sizeof_compression_name);
+        strlcpy(compression_name,"ZIP",sizeof_compression_name);
 #if defined(COMPRESSION_ADOBE_DEFLATE)
         compress_tag=COMPRESSION_ADOBE_DEFLATE;
         status=MagickTrue;
@@ -593,7 +593,7 @@ CompressionSupported(const CompressionType compression,
       }
     case ZSTDCompression:
       {
-        strlcpy(compression_name,"Zstandard",sizeof_compression_name);
+        strlcpy(compression_name,"ZTD",sizeof_compression_name);
 #if defined(COMPRESSION_ZSTD)
         compress_tag=COMPRESSION_ZSTD;
         status=MagickTrue;
@@ -4168,77 +4168,63 @@ RegisterTIFFImage(void)
 #define TIFFDescription  "Tagged Image File Format"
 #if defined(HasTIFF)
 
+  /*
+    A subset of CompressionType, ordered alphabetically.
+  */
+  const CompressionType compressions[] =
+    {
+      NoCompression,                /* Not compressed */
+      BZipCompression,              /* Bzip2 */
+      Group3Compression,            /* Group3 FAX */
+      Group4Compression,            /* Group4 FAX */
+      JBIG1Compression,             /* ISO/IEC std 11544 / ITU-T rec T.82 */
+      JBIG2Compression,             /* ISO/IEC std 14492 / ITU-T rec T.88 */
+      JPEG2000Compression,          /* ISO/IEC std 15444-1 */
+      JPEGCompression,              /* JPEG v1 */
+      JXLCompression,               /* JPEG-XL */
+      LERCCompression,              /* ESRI's Limited Error Raster Compression */
+      LZMACompression,              /* Lempel-Ziv-Markov chain algorithm */
+      LZWCompression,               /* Lempel–Ziv–Welch */
+      LosslessJPEGCompression,      /* Lossless JPEG v1  */
+      RLECompression,               /* Run-length encoded */
+      WebPCompression,              /* Google's WebP compression */
+      ZSTDCompression,              /* Facebook's Zstandard compression */
+      ZipCompression                /* Zlib compression */
+    };
+
   static char
-    version[32];
+    version[64];
+
+  static char
+    TIFFNote[128];
 
   MagickInfo
     *entry;
 
-  /*
-    FIXME: Just because tiff.h provides a define value does not mean
-    it is supported!  Just because tiffconf.h provides (or lacks) a
-    _SUPPORT define does not prove it is (or is not) supported. The
-    TIFFIsCODECConfigured() function is supposed to be used to test
-    for codecs. Calling a function here will somewhat impact GM
-    initialization performance.
-  */
+  unsigned int
+    i;
 
-  static const char
-    TIFFNote[] =
-    "Compressions: "
-#if defined(COMPRESSION_NONE)
-    "None"
-#endif
+  char
+    compression_name[16];
 
-#  if defined(COMPRESSION_CCITTFAX3)
-    ", Fax/Group3"
-#  endif
+  MagickBool
+    first = MagickTrue;
 
-#  if defined(COMPRESSION_CCITTFAX4)
-    ", Group4"
-#  endif
+  (void) strlcpy(TIFFNote, "Compressions: ", sizeof(TIFFNote));
 
-#  if defined(COMPRESSION_JBIG)
-    ", JBIG"
-#  endif
-
-#  if defined(COMPRESSION_JPEG)
-    ", JPEG"
-#  endif
-
-#if defined(COMPRESSION_JXL)
-    ", JPEG-XL"
-#endif
-
-#if defined(COMPRESSION_JP2000)
-    ", JPEG2000"
-#endif
-
-#if defined(COMPRESSION_LZMA)
-    ", LZMA"
-#endif
-
-#  if defined(COMPRESSION_LZW)
-    ", LZW"
-#  endif
-
-#  if defined(COMPRESSION_PACKBITS)
-    ", RLE"
-#  endif
-
-#if defined(COMPRESSION_WEBP)
-    ", WEBP"
-#endif
-
-#  if defined(COMPRESSION_ADOBE_DEFLATE)
-    ", ZIP"
-#  endif
-
-#if defined(COMPRESSION_ZSTD)
-    ", ZSTD"
-#endif
-
-    ;
+  for (i=0; i < sizeof(compressions)/sizeof(compressions[0]); i++)
+    {
+      CompressionType compression = compressions[i];
+      if (CompressionSupported(compression,
+                               compression_name,
+                               sizeof(compression_name)))
+        {
+          if (!first)
+            (void) strlcat(TIFFNote, ", ", sizeof(TIFFNote));
+          (void) strlcat(TIFFNote, compression_name, sizeof(TIFFNote));
+          first = MagickFalse;
+        }
+    }
 
   /*
     Initialize thread specific data key.

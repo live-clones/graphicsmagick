@@ -41,6 +41,10 @@
 <p>2026-12-24  Bob Friesenhahn  &lt;<a class="reference external" href="mailto:bfriesen&#37;&#52;&#48;simple&#46;dallas&#46;tx&#46;us">bfriesen<span>&#64;</span>simple<span>&#46;</span>dallas<span>&#46;</span>tx<span>&#46;</span>us</a>&gt;</p>
 <blockquote>
 <ul class="simple">
+<li><p>coders/tiff.c (RegisterTIFFImage): Build the list of
+compressions to show in '-list formats' based on
+CompressionSupported(), which is itself based on libtiff's
+TIFFIsCODECConfigured().</p></li>
 <li><p>configure.ac: Require that libtiff provide
 TIFFIsCODECConfigured(), which was added to libtiff on 2004-09-19.</p></li>
 </ul>
