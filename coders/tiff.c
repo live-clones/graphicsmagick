@@ -604,7 +604,6 @@ CompressionSupported(const CompressionType compression,
 
   if (MagickTrue == status)
     {
-#if defined(HAVE_TIFFISCODECCONFIGURED) || (TIFFLIB_VERSION > 20040919)
       if (compress_tag != COMPRESSION_NONE)
         {
           /*
@@ -619,37 +618,6 @@ CompressionSupported(const CompressionType compression,
                                 compression_name,
                                 (status == MagickTrue ? "is" : "is not"));
         }
-#else
-      switch (compress_tag)
-        {
-#  if defined(CCITT_SUPPORT)
-        case COMPRESSION_CCITTFAX3:
-        case COMPRESSION_CCITTFAX4:
-#  endif
-#  if defined(YCBCR_SUPPORT) && defined(JPEG_SUPPORT)
-        case COMPRESSION_JPEG:
-#  endif
-#  if defined(LZW_SUPPORT)
-        case COMPRESSION_LZW:
-#  endif
-#  if defined(PACKBITS_SUPPORT)
-        case COMPRESSION_PACKBITS:
-#  endif
-#  if defined(ZIP_SUPPORT)
-        case COMPRESSION_ADOBE_DEFLATE:
-#  endif
-        case COMPRESSION_NONE:
-          {
-            status = MagickTrue;
-            break;
-          }
-        default:
-          {
-            status = MagickFalse;
-            break;
-          }
-        }
-#endif
     }
   return status;
 }
@@ -7090,7 +7058,7 @@ WriteTIFFImage(const ImageInfo *image_info,Image *image)
             (void) TIFFSetField(tiff,TIFFTAG_ICCPROFILE,(uint32)profile_length,
                                 profile_data);
           }
-#endif /* defined(ICC_SUPPORT) */
+#endif /* defined(TIFFTAG_ICCPROFILE) */
 
         /*
           IPTC NewsPhoto profile.
@@ -7114,7 +7082,7 @@ WriteTIFFImage(const ImageInfo *image_info,Image *image)
                                   " %lu bytes",
                                   (unsigned long) profile_length);
 
-#endif /* defined(PHOTOSHOP_SUPPORT) */
+#endif /* defined(TIFFTAG_PHOTOSHOP) */
             WriteNewsProfile(tiff,profile_tag,profile_data,profile_length);
           }
       }

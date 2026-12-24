@@ -32210,6 +32210,60 @@ else case e in #(
 esac
 fi
 
+    # TIFFIsCODECConfigured() was added to libtiff on 20040919
+    as_ac_Lib=`printf '%s\n' "ac_cv_lib_$tiff""_TIFFIsCODECConfigured" | sed "$as_sed_sh"`
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for TIFFIsCODECConfigured in -l$tiff" >&5
+printf %s "checking for TIFFIsCODECConfigured in -l$tiff... " >&6; }
+if eval test \${$as_ac_Lib+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) ac_check_lib_save_LIBS=$LIBS
+LIBS="-l$tiff  $LIBS"
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+/* Override any GCC internal prototype to avoid an error.
+   Use char because int might match the return type of a GCC
+   builtin and then its argument prototype would still apply.
+   The 'extern "C"' is for builds by C++ compilers;
+   although this is not generally supported in C code supporting it here
+   has little cost and some practical benefit (sr 110532).  */
+#ifdef __cplusplus
+extern "C"
+#endif
+char TIFFIsCODECConfigured (void);
+int
+main (void)
+{
+return TIFFIsCODECConfigured ();
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_link "$LINENO"
+then :
+  eval "$as_ac_Lib=yes"
+else case e in #(
+  e) eval "$as_ac_Lib=no" ;;
+esac
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam \
+    conftest$ac_exeext conftest.$ac_ext
+LIBS=$ac_check_lib_save_LIBS ;;
+esac
+fi
+eval ac_res=\$$as_ac_Lib
+	       { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $ac_res" >&5
+printf '%s\n' "$ac_res" >&6; }
+if eval test \"x\$"$as_ac_Lib"\" = x"yes"
+then :
+  passed=`expr $passed + 1`
+else case e in #(
+  e) failed=`expr $failed + 1` ;;
+esac
+fi
+
     { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking if TIFF package is complete" >&5
 printf %s "checking if TIFF package is complete... " >&6; }
     if test $passed -gt 0 ; then

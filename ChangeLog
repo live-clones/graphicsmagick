@@ -1,3 +1,8 @@
+2026-12-24  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
+
+        * configure.ac: Require that libtiff provide
+        TIFFIsCODECConfigured(), which was added to libtiff on 2004-09-19.
+
 2026-12-23  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
         * coders/tiff.c: First-pass at supporting JPEG2000 and JPEG-XL
