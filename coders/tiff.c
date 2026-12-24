@@ -737,6 +737,16 @@ CompressionTagToString(unsigned int compress_tag)
       result="LERC";
       break;
 #endif
+#if defined(COMPRESSION_JP2000)
+    case COMPRESSION_JP2000:
+      result="JP2000";
+      break;
+#endif
+#if defined(COMPRESSION_JXL)
+    case COMPRESSION_JXL:
+      result="JXL";
+      break;
+#endif /* if defined(COMPRESSION_JXL) */
   }
   return result;
 }
@@ -2479,6 +2489,16 @@ ReadTIFFImage(const ImageInfo *image_info,ExceptionInfo *exception)
           image->compression=WebPCompression;
           break;
 #endif /* if defined(COMPRESSION_WEBP) */
+#if defined(COMPRESSION_JP2000)
+        case COMPRESSION_JP2000:
+          image->compression=JPEG2000Compression;
+          break;
+#endif
+#if defined(COMPRESSION_JXL)
+        case COMPRESSION_JXL:
+          image->compression=JXLCompression;
+          break;
+#endif
         default:
           image->compression=NoCompression;
           break;
@@ -4186,42 +4206,70 @@ RegisterTIFFImage(void)
   MagickInfo
     *entry;
 
+  /*
+    FIXME: Just because tiff.h provides a define value does not mean
+    it is supported!  Just because tiffconf.h provides (or lacks) a
+    _SUPPORT define does not prove it is (or is not) supported. The
+    TIFFIsCODECConfigured() function is supposed to be used to test
+    for codecs. Calling a function here will somewhat impact GM
+    initialization performance.
+  */
+
   static const char
     TIFFNote[] =
-    "Supported Compressions: "
+    "Compressions: "
 #if defined(COMPRESSION_NONE)
     "None"
 #endif
-#if defined(COMPRESSION_CCITTFAX3)
+
+#  if defined(COMPRESSION_CCITTFAX3)
     ", Fax/Group3"
-#endif
-#if defined(COMPRESSION_CCITTFAX4)
+#  endif
+
+#  if defined(COMPRESSION_CCITTFAX4)
     ", Group4"
-#endif
-#if defined(COMPRESSION_JBIG)
+#  endif
+
+#  if defined(COMPRESSION_JBIG)
     ", JBIG"
-#endif
-#if defined(COMPRESSION_JPEG)
+#  endif
+
+#  if defined(COMPRESSION_JPEG)
     ", JPEG"
+#  endif
+
+#if defined(COMPRESSION_JXL)
+    ", JPEG-XL"
 #endif
-#if defined(COMPRESSION_LZW)
-    ", LZW"
+
+#if defined(COMPRESSION_JP2000)
+    ", JPEG2000"
 #endif
+
 #if defined(COMPRESSION_LZMA)
     ", LZMA"
 #endif
-#if defined(COMPRESSION_PACKBITS)
+
+#  if defined(COMPRESSION_LZW)
+    ", LZW"
+#  endif
+
+#  if defined(COMPRESSION_PACKBITS)
     ", RLE"
-#endif
-#if defined(COMPRESSION_ADOBE_DEFLATE)
-    ", ZIP"
-#endif
-#if defined(COMPRESSION_ZSTD)
-    ", ZSTD"
-#endif
+#  endif
+
 #if defined(COMPRESSION_WEBP)
     ", WEBP"
 #endif
+
+#  if defined(COMPRESSION_ADOBE_DEFLATE)
+    ", ZIP"
+#  endif
+
+#if defined(COMPRESSION_ZSTD)
+    ", ZSTD"
+#endif
+
     ;
 
   /*
@@ -5804,6 +5852,20 @@ WriteTIFFImage(const ImageInfo *image_info,Image *image)
             break;
           }
 #endif /* defined(COMPRESSION_LERC) */
+#if defined(COMPRESSION_JP2000)
+        case JPEG2000Compression:
+          {
+            compress_tag=COMPRESSION_JP2000;
+            break;
+          }
+#endif /* if defined(COMPRESSION_JP2000) */
+#if defined(COMPRESSION_JXL)
+        case JXLCompression:
+          {
+            compress_tag=COMPRESSION_JXL;
+            break;
+          }
+#endif /* if defined(COMPRESSION_JXL) */
         default:
           {
             compress_tag=COMPRESSION_NONE;

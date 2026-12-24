@@ -41,6 +41,9 @@
 <p>2026-12-23  Bob Friesenhahn  &lt;<a class="reference external" href="mailto:bfriesen&#37;&#52;&#48;simple&#46;dallas&#46;tx&#46;us">bfriesen<span>&#64;</span>simple<span>&#46;</span>dallas<span>&#46;</span>tx<span>&#46;</span>us</a>&gt;</p>
 <blockquote>
 <ul class="simple">
+<li><p>coders/tiff.c: First-pass at supporting JPEG2000 and JPEG-XL
+compression in TIFF, without yet implementing any custom features
+for those codecs.</p></li>
 <li><p>magick/render.c (DrawPolygonPrimitive): Free 'polygon_info' in
 short-circuit cases where the polygon is not rendered. Should fix
 OSS-Fuzz 599980968 &quot;graphicsmagick:coder_MVG_fuzzer: Direct-leak
