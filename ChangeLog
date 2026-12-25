@@ -1,3 +1,8 @@
+2026-12-25  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
+
+        * fuzzing/oss-fuzz-build.sh: Move the libtiff build to after
+        building libjxl in order to enable new features.
+
 2026-12-24  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
         * coders/tiff.c (RegisterTIFFImage): Build the list of

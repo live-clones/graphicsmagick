@@ -509,71 +509,6 @@ then
     )
 fi
 
-# Build libtiff
-# PKG_CONFIG_PATH=/work/lib/pkgconfig:/usr/lib/pkgconfig pkg-config --static libtiff-4 --libs
-#  -L/work/lib -L/usr/local/lib -L/work/lib -ltiff -lwebp -lzstd -llzma -ljpeg -lz -lm -lwebp -lm -lsharpyuv -lm -lzstd -pthread -llzma -pthread -lpthread -ljpeg -lz
-#
-# Force LIBS=-lc++ so that test for C++ library Lerc works
-if ($enable_tiff) && [ -d "${SRC}"/libtiff ]
-then
-    printf "\n\n=== Building libtiff...\n"
-    (
-        LIBTIFF_SRC="${SRC}"/libtiff
-        LIBTIFF_BUILD="${BUILD}"/libtiff
-
-        rm -rf "${LIBTIFF_BUILD}"
-        mkdir -p "${LIBTIFF_BUILD}"
-        cd "${LIBTIFF_BUILD}"
-
-        if true ; then
-
-            # Use Autotools
-            cd "${LIBTIFF_SRC}"
-            sed -i 's/2\.71/2\.69/' configure.ac
-            autoreconf -fiv
-
-            cd "${LIBTIFF_BUILD}"
-            "${LIBTIFF_SRC}"/configure \
-                          CPPFLAGS="-I${WORK}/include" \
-                          CFLAGS="${CFLAGS} -fPIC" \
-                          LDFLAGS="${LDFLAGS:-} -L${WORK}/lib" \
-                          --disable-contrib \
-                          --disable-ld-version-script \
-                          --enable-old-jpeg \
-                          --enable-jbig \
-                          --disable-docs \
-                          --disable-contrib \
-                          --disable-shared \
-                          --disable-silent-rules \
-                          --disable-tests \
-                          --disable-hardening \
-                          --enable-static \
-                          --enable-tools \
-                          --prefix="${WORK}" \
-                          LIBS=-lc++
-            make -j"$(nproc)"
-            make install
-
-        else
-
-            # Use cmake
-            cmake \
-                -DCMAKE_BUILD_TYPE=Debug \
-                -DCMAKE_CXX_COMPILER="${CXX}" \
-                -DCMAKE_CXX_FLAGS="${CXXFLAGS} -fPIC" \
-                -DCMAKE_C_COMPILER="${CC}" \
-                -DCMAKE_C_FLAGS="${CFLAGS} -fPIC" \
-                -DCMAKE_INSTALL_PREFIX="${WORK}" \
-                -DCMAKE_VERBOSE_MAKEFILE:BOOL=TRUE \
-                -DBUILD_SHARED_LIBS=OFF \
-                "${SRC}/libtiff"
-            make -j"$(nproc)"
-            make install
-
-        fi
-    )
-fi
-
 # Build liblcms2
 # PKG_CONFIG_PATH=/work/lib/pkgconfig:/usr/lib/pkgconfig pkg-config --static lcms2 --libs
 #    -L/work/lib -llcms2 -lm -lpthread
@@ -608,9 +543,9 @@ then
     )
 fi
 
+# Build libjxl
 if ($enable_jxl) && [ -d "${SRC}"/libjxl ]
 then
-    # Build libjxl
     #  PKG_CONFIG_PATH=/work/lib/pkgconfig:/usr/lib/pkgconfig pkg-config --static libjxl_threads --libs
     #    -L/work/lib -ljxl_threads -lm
     #  PKG_CONFIG_PATH=/work/lib/pkgconfig:/usr/lib/pkgconfig pkg-config --static libjxl --libs
@@ -665,6 +600,72 @@ then
         printf "JXL version info\n"
         "${WORK}"/bin/cjxl --version
         printf "==================\n"
+    )
+fi
+
+
+# Build libtiff
+# PKG_CONFIG_PATH=/work/lib/pkgconfig:/usr/lib/pkgconfig pkg-config --static libtiff-4 --libs
+#  -L/work/lib -L/usr/local/lib -L/work/lib -ltiff -lwebp -lzstd -llzma -ljpeg -lz -lm -lwebp -lm -lsharpyuv -lm -lzstd -pthread -llzma -pthread -lpthread -ljpeg -lz
+#
+# Force LIBS=-lc++ so that test for C++ library Lerc works
+if ($enable_tiff) && [ -d "${SRC}"/libtiff ]
+then
+    printf "\n\n=== Building libtiff...\n"
+    (
+        LIBTIFF_SRC="${SRC}"/libtiff
+        LIBTIFF_BUILD="${BUILD}"/libtiff
+
+        rm -rf "${LIBTIFF_BUILD}"
+        mkdir -p "${LIBTIFF_BUILD}"
+        cd "${LIBTIFF_BUILD}"
+
+        if true ; then
+
+            # Use Autotools
+            cd "${LIBTIFF_SRC}"
+            sed -i 's/2\.71/2\.69/' configure.ac
+            autoreconf -fiv
+
+            cd "${LIBTIFF_BUILD}"
+            "${LIBTIFF_SRC}"/configure \
+                          CPPFLAGS="-I${WORK}/include" \
+                          CFLAGS="${CFLAGS} -fPIC" \
+                          LDFLAGS="${LDFLAGS:-} -L${WORK}/lib" \
+                          --disable-contrib \
+                          --disable-ld-version-script \
+                          --enable-old-jpeg \
+                          --enable-jbig \
+                          --disable-docs \
+                          --disable-contrib \
+                          --disable-shared \
+                          --disable-silent-rules \
+                          --disable-tests \
+                          --disable-hardening \
+                          --enable-static \
+                          --enable-tools \
+                          --prefix="${WORK}" \
+                          LIBS="$(pkg-config --static --libs-only-l lcms2) -lc++"
+            make -j"$(nproc)"
+            make install
+
+        else
+
+            # Use cmake
+            cmake \
+                -DCMAKE_BUILD_TYPE=Debug \
+                -DCMAKE_CXX_COMPILER="${CXX}" \
+                -DCMAKE_CXX_FLAGS="${CXXFLAGS} -fPIC" \
+                -DCMAKE_C_COMPILER="${CC}" \
+                -DCMAKE_C_FLAGS="${CFLAGS} -fPIC" \
+                -DCMAKE_INSTALL_PREFIX="${WORK}" \
+                -DCMAKE_VERBOSE_MAKEFILE:BOOL=TRUE \
+                -DBUILD_SHARED_LIBS=OFF \
+                "${SRC}/libtiff"
+            make -j"$(nproc)"
+            make install
+
+        fi
     )
 fi
 
