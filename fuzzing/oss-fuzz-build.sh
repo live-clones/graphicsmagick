@@ -1,8 +1,36 @@
 #!/bin/bash -eu
 
+# Copyright (c) 2018-2026 GraphicsMagick Group
+#
+# Permission is hereby granted, free of charge, to any person
+# obtaining a copy of this software and associated documentation files
+# (the “Software”), to deal in the Software without restriction,
+# including without limitation the rights to use, copy, modify, merge,
+# publish, distribute, sublicense, and/or sell copies of the Software,
+# and to permit persons to whom the Software is furnished to do so,
+# subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be
+# included in all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND,
+# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+# BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+# ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+# CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+
 # This shell script is intended to be run from OSS-Fuzz's build
-# environment. We intend to eventually refactor it to be easy to run
-# locally.
+# environment, which provides many pre-set environment variables,
+# tools, and specially built libraries.
+#
+# This script has been verified using 'shellcheck'. If you modify this
+# script, please install 'shellcheck' and run shellcheck on the script
+# to verify that there are no warnings.  If there are unavoidable
+# warnings, add a shellcheck comment (SC####) at point of use to quiet
+# them.
 #
 # For local testing of fuzzing/oss-fuzz-build.sh in 'compile' mode do:
 #
@@ -18,8 +46,15 @@
 # ~/src/GM% docker cp fuzzing/oss-fuzz-build.sh $(docker ps -lq):/src/graphicsmagick/fuzzing/oss-fuzz-build.sh
 # ~/src/GM% docker cp fuzzing/coder_fuzzer.cc $(docker ps -lq):/src/graphicsmagick/fuzzing/
 #
-# Execute in the oss-fuzz shell environment like "/src/build.sh 2>&1 | tee build.sh" while
-# in the initial "/src/graphicsmagick" directory.
+# Execute in the oss-fuzz shell environment like
+#
+#   "/src/build.sh 2>&1 | tee build.sh"
+#
+# while in the initial "/src/graphicsmagick" directory.
+#
+# The "/src/build.sh" script comes from Google's OSS-Fuzz repository
+# (under "projects/graphicsmagick/build.sh") and it dispatches to run
+# this script.
 #
 # Google AI makes these suggestions to change to dynamic linking.
 #
@@ -57,8 +92,10 @@ printf "OUT=%s\n" "${OUT}"
 printf "SRC=%s\n" "${SRC}"
 
 # Libtiff build now requires autoconf-archive
-apt install autoconf-archive
+# This should be moved to the Dockerfile
+apt-get install -y autoconf-archive
 
+# Enable values for libraries
 enable_aom=true
 enable_bzip2=true
 enable_dav1d=true
@@ -88,6 +125,14 @@ enable_xml=true
 enable_xz=true
 enable_zlib=true
 enable_zstd=true
+
+# Libtiff settings
+enable_oldjpeg=$enable_jpeg
+enable_pixarlog=$enable_zlib
+
+# Set to true to build libtiff using Cmake, otherwise Autotools are used.
+enable_libtiff_cmake=false
+
 
 if [ "${SANITIZER}" = 'memory' ]
 then
@@ -122,11 +167,13 @@ fi
 #    or
 #
 #  foo=$(tv_on_off [ -f "/path/to/expected/file" ])
+# CMake suports true/false as well as yes/no
+# Autoconf supports yes/no
 function tv_on_off() {
   if "$@"; then
-    echo "on"
+    echo "yes"
   else
-    echo "off"
+    echo "no"
   fi
 }
 
@@ -148,6 +195,7 @@ rm -f "${OUT}"/*_fuzzer
 
 BUILD="${WORK}"/build
 
+#  Use 'set -x' to enable shell tracing
 set -x
 
 # For some reason, libxml2 requires automake 1.16.3 or later, and this
@@ -311,7 +359,7 @@ then
         rm -rf "${LIBJPEG_BUILD}"
         mkdir -p "${LIBJPEG_BUILD}"
         cd "${LIBJPEG_BUILD}"
-        cmake . \
+        cmake \
               -DCMAKE_BUILD_TYPE=Debug \
               -DCMAKE_C_FLAGS="${CFLAGS} -fPIC" \
               -DCMAKE_INSTALL_PREFIX="${WORK}" \
@@ -608,7 +656,8 @@ fi
 # PKG_CONFIG_PATH=/work/lib/pkgconfig:/usr/lib/pkgconfig pkg-config --static libtiff-4 --libs
 #  -L/work/lib -L/usr/local/lib -L/work/lib -ltiff -lwebp -lzstd -llzma -ljpeg -lz -lm -lwebp -lm -lsharpyuv -lm -lzstd -pthread -llzma -pthread -lpthread -ljpeg -lz
 #
-# Force LIBS=-lc++ so that test for C++ library Lerc works
+# Force LIBS=-lc++ so that test for C++ library Lerc works. Add lcms2 libraries for libjxl.
+LIBTIFF_EXTRA_LIBS="$(pkg-config --static --libs-only-L lcms2) $(pkg-config --static --libs-only-l lcms2) -lc++"
 if ($enable_tiff) && [ -d "${SRC}"/libtiff ]
 then
     printf "\n\n=== Building libtiff...\n"
@@ -620,7 +669,51 @@ then
         mkdir -p "${LIBTIFF_BUILD}"
         cd "${LIBTIFF_BUILD}"
 
-        if true ; then
+        if ($enable_libtiff_cmake) ; then
+
+            # Use cmake
+            LDFLAGS="${LIBTIFF_EXTRA_LIBS}" cmake \
+                -DCMAKE_BUILD_TYPE=Debug \
+                -DCMAKE_CXX_COMPILER="${CXX}" \
+                -DCMAKE_CXX_FLAGS="${CXXFLAGS} -fPIC" \
+                -DCMAKE_C_COMPILER="${CC}" \
+                -DCMAKE_C_FLAGS="${CFLAGS} -fPIC" \
+                -DCMAKE_INSTALL_PREFIX="${WORK}" \
+                -DCMAKE_VERBOSE_MAKEFILE:BOOL=TRUE \
+                -DBUILD_SHARED_LIBS=OFF \
+                -Dtiff-static=ON \
+                -Dtiff-tools=ON \
+                -Dtiff-tests=OFF \
+                -Dtiff-contrib=OFF \
+                -Dtiff-docs=OFF \
+                -Dtiff-deprecated=OFF \
+                -Dtiff-install=ON \
+                -Dhardening=OFF \
+                -Dzlib="$(tv_on_off $enable_zlib)" \
+                -Dlibdeflate="$(tv_on_off $enable_libdeflate)" \
+                -Dccitt=ON \
+                -Dpackbits=ON \
+                -Dlzw=ON \
+                -Dthunder=ON \
+                -Dnext=ON \
+                -Dlogluv=ON \
+                -Dmdi=ON \
+                -Djbig="$(tv_on_off $enable_jbig)" \
+                -Djpeg2000="$(tv_on_off $enable_openjpeg)" \
+                -Djpeg="$(tv_on_off $enable_jpeg)" \
+                -Dold-jpeg="$(tv_on_off $enable_oldjpeg)" \
+                -Djxl="$(tv_on_off $enable_jxl)" \
+                -Dlerc="$(tv_on_off $enable_lerc)" \
+                -Dlzma="$(tv_on_off $enable_xz)" \
+                -Dtiff-opengl=OFF \
+                -Dpixarlog="$(tv_on_off $enable_pixarlog)" \
+                -Dwebp="$(tv_on_off $enable_webp)" \
+                -Dzstd="$(tv_on_off $enable_zstd)" \
+                "${SRC}/libtiff"
+            make -j"$(nproc)"
+            make install
+
+        else
 
             # Use Autotools
             cd "${LIBTIFF_SRC}"
@@ -632,36 +725,48 @@ then
                           CPPFLAGS="-I${WORK}/include" \
                           CFLAGS="${CFLAGS} -fPIC" \
                           LDFLAGS="${LDFLAGS:-} -L${WORK}/lib" \
+                          LIBS="${LIBTIFF_EXTRA_LIBS}" \
                           --disable-contrib \
                           --disable-ld-version-script \
-                          --enable-old-jpeg \
-                          --enable-jbig \
                           --disable-docs \
                           --disable-contrib \
                           --disable-shared \
                           --disable-silent-rules \
                           --disable-tests \
                           --disable-hardening \
-                          --enable-static \
-                          --enable-tools \
-                          --prefix="${WORK}" \
-                          LIBS="$(pkg-config --static --libs-only-l lcms2) -lc++"
-            make -j"$(nproc)"
-            make install
-
-        else
-
-            # Use cmake
-            cmake \
-                -DCMAKE_BUILD_TYPE=Debug \
-                -DCMAKE_CXX_COMPILER="${CXX}" \
-                -DCMAKE_CXX_FLAGS="${CXXFLAGS} -fPIC" \
-                -DCMAKE_C_COMPILER="${CC}" \
-                -DCMAKE_C_FLAGS="${CFLAGS} -fPIC" \
-                -DCMAKE_INSTALL_PREFIX="${WORK}" \
-                -DCMAKE_VERBOSE_MAKEFILE:BOOL=TRUE \
-                -DBUILD_SHARED_LIBS=OFF \
-                "${SRC}/libtiff"
+                          --enable-static=yes \
+                          --enable-tools=yes \
+                          --enable-ccitt=yes \
+                          --enable-packbits=yes \
+                          --enable-lzw=yes \
+                          --enable-thunder=yes \
+                          --enable-next=yes \
+                          --enable-logluv=yes \
+                          --enable-mdi=yes \
+                          --enable-zlib="$(tv_on_off $enable_zlib)" \
+                          --enable-libdeflate="$(tv_on_off $enable_libdeflate)" \
+                          --enable-pixarlog="$(tv_on_off $enable_pixarlog)" \
+                          --enable-jpeg="$(tv_on_off $enable_jpeg)" \
+                          --enable-old-jpeg="$(tv_on_off $enable_oldjpeg)" \
+                          --enable-jbig="$(tv_on_off $enable_jbig)" \
+                          --enable-lerc="$(tv_on_off $enable_lerc)" \
+                          --enable-lzma="$(tv_on_off $enable_xz)" \
+                          --enable-zstd="$(tv_on_off $enable_zstd)" \
+                          --enable-webp="$(tv_on_off $enable_webp)" \
+                          --enable-jpeg2000="$(tv_on_off $enable_openjpeg)" \
+                          --enable-jxl="$(tv_on_off $enable_jxl)" \
+                          --enable-jpeg12=no \
+                          --enable-cxx=yes \
+                          --enable-unit-tests=no \
+                          --enable-opengl=no \
+                          --enable-win32-io=no \
+                          --enable-strip-chopping=yes \
+                          --enable-defer-strile-load=no \
+                          --enable-chunky-strip-read=no \
+                          --enable-extrasample-as-alpha=yes \
+                          --enable-check-ycbcr-subsampling=yes \
+                          --enable-sphinx=no \
+                          --prefix="${WORK}"
             make -j"$(nproc)"
             make install
 

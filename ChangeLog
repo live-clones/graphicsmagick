@@ -1,3 +1,9 @@
+2026-12-27  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
+
+        * fuzzing/oss-fuzz-build.sh: Fully qualify libtiff configuration
+        options. Circumvent issues due to libjxl cmake bug related to
+        lcms2.
+
 2026-12-25  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
         * fuzzing/oss-fuzz-build.sh: Move the libtiff build to after
