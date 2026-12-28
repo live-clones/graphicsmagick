@@ -134,11 +134,27 @@ enable_pixarlog=$enable_zlib
 enable_libtiff_cmake=false
 
 
-if [ "${SANITIZER}" = 'memory' ]
-then
-  # Libzip uses the host OpenSSL, which is not built for sanitizing.
-  enable_libzip=false
-fi
+case "${SANITIZER}" in
+    address )
+        ;;
+    memory )
+        # Libzip uses the host OpenSSL, which is not built for
+        # sanitizing.
+        enable_libzip=false
+        ;;
+    undefined )
+        # Disable LERC
+        # LERC requires C++ and libtiff's configuration does not
+        # handle linkage beyond the baseline C++ runtime library.
+        enable_lerc=false
+
+        # Disable jxl
+        # JXL uses C++ and its build fails to find LCMS2 symbols.
+        # Later GraphicsMagick's configuration does not
+        # handle linkage beyond the baseline C++ runtime library.
+        enable_jxl=false
+        ;;
+esac
 
 export PKG_CONFIG_PATH="${WORK}/lib/pkgconfig"
 export PKG_CONFIG='pkg-config --static'
@@ -722,8 +738,9 @@ then
 
             cd "${LIBTIFF_BUILD}"
             "${LIBTIFF_SRC}"/configure \
-                          CPPFLAGS="-I${WORK}/include" \
                           CFLAGS="${CFLAGS} -fPIC" \
+                          CPPFLAGS="-I${WORK}/include" \
+                          CXX="${CXX}" \
                           LDFLAGS="${LDFLAGS:-} -L${WORK}/lib" \
                           LIBS="${LIBTIFF_EXTRA_LIBS}" \
                           --disable-contrib \
