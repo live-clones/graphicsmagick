@@ -676,8 +676,15 @@ fi
 # PKG_CONFIG_PATH=/work/lib/pkgconfig:/usr/lib/pkgconfig pkg-config --static libtiff-4 --libs
 #  -L/work/lib -L/usr/local/lib -L/work/lib -ltiff -lwebp -lzstd -llzma -ljpeg -lz -lm -lwebp -lm -lsharpyuv -lm -lzstd -pthread -llzma -pthread -lpthread -ljpeg -lz
 #
-# Force LIBS=-lc++ so that test for C++ library Lerc works. Add lcms2 libraries for libjxl.
-LIBTIFF_EXTRA_LIBS="$(pkg-config --static --libs-only-L lcms2) $(pkg-config --static --libs-only-l lcms2) -lc++"
+LIBTIFF_EXTRA_LIBS=''
+# Add lcms2 libraries for libjxl.
+if ($enable_lcms)
+then
+    LIBTIFF_EXTRA_LIBS="$(pkg-config --static --libs-only-L lcms2) $(pkg-config --static --libs-only-l lcms2) -lc++"
+fi
+# Force LIBS=-lc++ so that test for C++ library Lerc works
+LIBTIFF_EXTRA_LIBS="${LIBTIFF_EXTRA_LIBS} -lc++"
+
 if ($enable_tiff) && [ -d "${SRC}"/libtiff ]
 then
     printf "\n\n=== Building libtiff...\n"
