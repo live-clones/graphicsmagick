@@ -1,5 +1,15 @@
 2026-12-28  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
+        * fuzzing/oss-fuzz-build.sh: Remove --disable-compressed-files
+        from the build options. There is no telling what this might turn
+        up. It seems wrong to use this option since normal builds do not
+        use it. Theoretically, the read resource (set to 900,000) should
+        limit the harm due to compressed input files.  Compressed input
+        files might be compressed using gzip or bzip2, so they could
+        expand to a massive amount of data.
+
+        * fuzzing/utils.cc (LLVMFuzzerInitialize): Update resource limits.
+
         * magick/render.c (DrawPolygonPrimitive): Free polygon_info on
         exception. Should resolve oss-fuzz 600959850
         "graphicsmagick:coder_SVG_fuzzer: Direct-leak in

@@ -1487,10 +1487,10 @@ fi
         LDFLAGS="${LDFLAGS:-} -L${WORK}/lib" \
         LIBS="${EXTRA_LIBS}" \
         --prefix="${WORK}" \
-        --disable-compressed-files \
         --disable-installed \
         --without-perl \
         --with-quantum-depth=32
+    # --disable-compressed-files was removed from the above.
     make -j"$(nproc)"
     make install
 
