@@ -1,5 +1,10 @@
 2026-12-28  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
+        * magick/render.c (DrawPolygonPrimitive): Free polygon_info on
+        exception. Should resolve oss-fuzz 600959850
+        "graphicsmagick:coder_SVG_fuzzer: Direct-leak in
+        ___interceptor_malloc".
+
         * fuzzing/oss-fuzz-build.sh: Disable 'lerc' and 'jxl' in the
         'SANITIZER=undefined' build because the C++ compiler introduces
         addional depdendency libraries in that mode, which jxl, libtiff

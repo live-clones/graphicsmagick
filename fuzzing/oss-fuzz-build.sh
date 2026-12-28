@@ -133,7 +133,11 @@ enable_pixarlog=$enable_zlib
 # Set to true to build libtiff using Cmake, otherwise Autotools are used.
 enable_libtiff_cmake=false
 
-
+# Possible SANITIZER values are:
+#
+#  address, coverage, hwaddress, introspector, memory, none, thread, undefined
+#
+# Oss-fuzz only seems to use address, memory, undefined, and coverage
 case "${SANITIZER}" in
     address )
         ;;

@@ -41,6 +41,10 @@
 <p>2026-12-28  Bob Friesenhahn  &lt;<a class="reference external" href="mailto:bfriesen&#37;&#52;&#48;simple&#46;dallas&#46;tx&#46;us">bfriesen<span>&#64;</span>simple<span>&#46;</span>dallas<span>&#46;</span>tx<span>&#46;</span>us</a>&gt;</p>
 <blockquote>
 <ul class="simple">
+<li><p>magick/render.c (DrawPolygonPrimitive): Free polygon_info on
+exception. Should resolve oss-fuzz 600959850
+&quot;graphicsmagick:coder_SVG_fuzzer: Direct-leak in
+___interceptor_malloc&quot;.</p></li>
 <li><p>fuzzing/oss-fuzz-build.sh: Disable 'lerc' and 'jxl' in the
 'SANITIZER=undefined' build because the C++ compiler introduces
 addional depdendency libraries in that mode, which jxl, libtiff

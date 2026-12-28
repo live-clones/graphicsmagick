@@ -5932,6 +5932,7 @@ DrawPolygonPrimitive(Image *image,const DrawInfo *draw_info,
     {
       ThrowException3(&image->exception,ResourceLimitError,PolygonEdgesLimitExceeded,
                       UnableToDrawOnImage);
+      DestroyPolygonInfo(polygon_info);
       return MagickFail;
     }
 
@@ -5945,7 +5946,10 @@ DrawPolygonPrimitive(Image *image,const DrawInfo *draw_info,
 
   if (0) /* DEBUG ??? */
     if ((status=DrawBoundingRectangles(image,draw_info,polygon_info)) == MagickFail)
-      goto draw_polygon_primitive_end;
+      {
+        DestroyPolygonInfo(polygon_info);
+        goto draw_polygon_primitive_end;
+      }
 
   /*
     Compute bounding box.
