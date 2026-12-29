@@ -1689,6 +1689,8 @@ MARKER
        zip -rj "${OUT}"/"${CPREFIX}"XPM"${CSUFFIX}".zip "${SRC}"/graphicsmagick/PerlMagick/t/*.xpm
        set +x
     fi
+
+    printf "\nOutput Disk Usage: %s \n" "$(du -sh ${OUT})"
 }
 
 set +x

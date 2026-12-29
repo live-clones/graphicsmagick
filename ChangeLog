@@ -2,6 +2,7 @@
 
         * fuzzing/oss-fuzz-build.sh: Add brotli.  Temporarily disable
         libjxl build until Dockerfile updates are in.
+        Report disk space used in $OUT at the end of the build.
 
 2026-12-28  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
