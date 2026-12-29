@@ -36,7 +36,7 @@ extern "C" int LLVMFuzzerInitialize(int *argcp,char ***argvp) {
                                     MagickLib::GetMagickResourceLimit(MagickLib::WidthResource)*
                                     MagickLib::GetMagickResourceLimit(MagickLib::HeightResource));
   MagickLib::SetMagickResourceLimit(MagickLib::DiskResource, 0);
-  MagickLib::SetMagickResourceLimit(MagickLib::ReadResource, 900000);
+  MagickLib::SetMagickResourceLimit(MagickLib::ReadResource, 100000);
   MagickLib::SetMagickResourceLimit(MagickLib::WriteResource, 1118720);
   MagickLib::SetMagickResourceLimit(MagickLib::ImagesResource, 1024);
   MagickLib::SetMagickResourceLimit(MagickLib::PointsResource, 200000);

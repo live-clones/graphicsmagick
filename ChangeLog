@@ -1,5 +1,8 @@
 2026-12-28  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
+        * fuzzing/utils.cc (LLVMFuzzerInitialize): Reduce ReadResource to
+        100,000.
+
         * fuzzing/oss-fuzz-build.sh: Remove --disable-compressed-files
         from the build options. There is no telling what this might turn
         up. It seems wrong to use this option since normal builds do not
