@@ -206,6 +206,24 @@ Building A Starter Corpus
 Building dependencies for development
 -------------------------------------
 
+brotli
+++++++
+
+Sources come from https://github.com/google/brotli.git
+
+  git clone https://github.com/google/brotli.git ~/src/brotli
+
+With sources under ~/src/brotli:
+
+  cd ~/src/brotli
+  git pull
+  rm -rf ~/build/brotli
+  mkdir -p ~/build/brotli
+  cd ~/build/brotli
+  cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc -DCMAKE_C_FLAGS='-O -g' -DCMAKE_INSTALL_RPATH='/usr/local/lib' -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_VERBOSE_MAKEFILE:BOOL=TRUE -DBUILD_SHARED_LIBS=ON ~/src/brotli
+  cmake --build . -- -j$(nproc)
+  cmake --install .
+
 libjpeg-turbo
 +++++++++++++
 

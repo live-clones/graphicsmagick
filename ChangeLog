@@ -1,3 +1,8 @@
+2026-12-29  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
+
+        * fuzzing/oss-fuzz-build.sh: Add brotli.  Temporarily disable
+        libjxl build until Dockerfile updates are in.
+
 2026-12-28  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
         * fuzzing/utils.cc (LLVMFuzzerInitialize): Reduce ReadResource to
