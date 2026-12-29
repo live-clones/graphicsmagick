@@ -51,6 +51,12 @@
   This list must be ordered by 'name' in an ascending order based on
   strcmp(). This list will always be initialized data due to function
   address resolution.
+
+  HasFOO indicates that a necessary library exists so the coder should
+  be included.
+
+  ElideFOO indicates that (if true) that even if the necessary library
+  exists, the coder should not be included.
 */
 static const struct
 {
@@ -73,7 +79,7 @@ static const struct
 #endif
   STATICM("CINEON",RegisterCINEONImage,UnregisterCINEONImage),
 #if !defined(FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION)
-#  if defined(HasWINGDI32)
+#  if defined(HasWINGDI32) && !(defined(ElideWINGDI32) && ElideWINGDI32)
   STATICM("CLIPBOARD",RegisterCLIPBOARDImage,UnregisterCLIPBOARDImage),
 #  endif
   STATICM("CMYK",RegisterCMYKImage,UnregisterCMYKImage),
@@ -86,16 +92,16 @@ static const struct
   STATICM("DIB",RegisterDIBImage,UnregisterDIBImage),
   STATICM("DPX",RegisterDPXImage,UnregisterDPXImage),
 #if !defined(FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION)
-#  if defined(HasWINGDI32)
+#  if defined(HasWINGDI32) && !(defined(ElideWINGDI32) && ElideWINGDI32)
   STATICM("EMF",RegisterEMFImage,UnregisterEMFImage),
 #  endif
 #endif /* if !defined(FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION) */
-#if defined(HasTIFF)
+#if defined(HasTIFF) && !(defined(ElideTIFF) && ElideTIFF)
   STATICM("EPT",RegisterEPTImage,UnregisterEPTImage),
 #endif
   STATICM("FAX",RegisterFAXImage,UnregisterFAXImage),
   STATICM("FITS",RegisterFITSImage,UnregisterFITSImage),
-#if defined(HasFPX)
+#if defined(HasFPX) && !(defined(ElideFPX) && ElideFPX)
   STATICM("FPX",RegisterFPXImage,UnregisterFPXImage),
 #endif
   STATICM("GIF",RegisterGIFImage,UnregisterGIFImage),
@@ -108,7 +114,7 @@ static const struct
 #if !defined(FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION)
   STATICM("HTML",RegisterHTMLImage,UnregisterHTMLImage),
 #endif /* if !defined(FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION) */
-#if defined(HasHEIF)
+#if defined(HasHEIF) && !(defined(ElideHEIF) && ElideHEIF)
   STATICM("HEIF",RegisterHEIFImage,UnregisterHEIFImage),
 #endif
   STATICM("ICON",RegisterICONImage,UnregisterICONImage),
@@ -116,19 +122,19 @@ static const struct
   STATICM("IDENTITY",RegisterIDENTITYImage,UnregisterIDENTITYImage),
   STATICM("INFO",RegisterINFOImage,UnregisterINFOImage),
 #endif /* if !defined(FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION) */
-#if defined(HasJBIG)
+#if defined(HasJBIG) && !(defined(ElideJBIG) && ElideJBIG)
   STATICM("JBIG",RegisterJBIGImage,UnregisterJBIGImage),
 #endif
-#if defined(HasJPEG)
+#if defined(HasJPEG) && !(defined(ElideJPEG) && ElideJPEG)
   STATICM("JNX",RegisterJNXImage,UnregisterJNXImage),
 #endif
-#if defined(HasJPEG)
+#if defined(HasJPEG) && !(defined(ElideJPEG) && ElideJPEG)
   STATICM("JPEG",RegisterJPEGImage,UnregisterJPEGImage),
 #endif
-#if defined(HasJP2)
+#if defined(HasJP2) && !(defined(ElideJP2) && ElideJP2)
   STATICM("JP2",RegisterJP2Image,UnregisterJP2Image),
 #endif
-#if defined(HasJXL)
+#if defined(HasJXL) && !(defined(ElideJXL) && ElideJXL)
   STATICM("JXL",RegisterJXLImage,UnregisterJXLImage),
 #endif
 #if !defined(FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION)
@@ -151,7 +157,9 @@ static const struct
   STATICM("MTV",RegisterMTVImage,UnregisterMTVImage),
   STATICM("MVG",RegisterMVGImage,UnregisterMVGImage),
   STATICM("NULL",RegisterNULLImage,UnregisterNULLImage),
-#if defined(HasPNG) && (defined(HasUNZIP) || defined(HasLIBZIP))
+#if defined(HasPNG) && !(defined(ElidePNG) && ElidePNG) && \
+  ((defined(HasUNZIP) && (!defined(ElideUNZIP) && ElideUNZIP)) || \
+   (defined(HasLIBZIP) && (!defined(ElideLIBZIP) && ElideLIBZIP)))
   STATICM("ORA",RegisterORAImage,UnregisterORAImage),
 #endif
   STATICM("OTB",RegisterOTBImage,UnregisterOTBImage),
@@ -166,7 +174,7 @@ static const struct
 #if !defined(FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION)
   STATICM("PLASMA",RegisterPLASMAImage,UnregisterPLASMAImage),
 #endif /* if !defined(FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION) */
-#if defined(HasPNG)
+#if defined(HasPNG) && !(defined(ElidePNG) && ElidePNG)
   STATICM("PNG",RegisterPNGImage,UnregisterPNGImage),
 #endif
   STATICM("PNM",RegisterPNMImage,UnregisterPNMImage),
@@ -194,7 +202,7 @@ static const struct
   STATICM("SUN",RegisterSUNImage,UnregisterSUNImage),
   STATICM("SVG",RegisterSVGImage,UnregisterSVGImage),
   STATICM("TGA",RegisterTGAImage,UnregisterTGAImage),
-#if defined(HasTIFF)
+#if defined(HasTIFF) && !(defined(ElideTIFF) && ElideTIFF)
   STATICM("TIFF",RegisterTIFFImage,UnregisterTIFFImage),
 #endif
 #if !defined(FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION)
@@ -211,12 +219,12 @@ static const struct
   STATICM("VID",RegisterVIDImage,UnregisterVIDImage),
   STATICM("VIFF",RegisterVIFFImage,UnregisterVIFFImage),
   STATICM("WBMP",RegisterWBMPImage,UnregisterWBMPImage),
-#if defined(HasWEBP)
+#if defined(HasWEBP) && !(defined(ElideWEBP) && ElideWEBP)
   STATICM("WEBP",RegisterWEBPImage,UnregisterWEBPImage),
 #endif
   STATICM("WMF",RegisterWMFImage,UnregisterWMFImage),
   STATICM("WPG",RegisterWPGImage,UnregisterWPGImage),
-#if defined(HasX11)
+#if defined(HasX11) && !(defined(ElideX11) && ElideX11)
   STATICM("X",RegisterXImage,UnregisterXImage),
 #endif /* defined(HasX11) */
   STATICM("XBM",RegisterXBMImage,UnregisterXBMImage),
@@ -228,7 +236,7 @@ static const struct
   STATICM("XTRN",RegisterXTRNImage,UnregisterXTRNImage),
 #endif /* if defined(EnableXTRNCoder) */
 #endif /* defined(_VISUALC_) */
-#if defined(HasX11)
+#if defined(HasX11) && !(defined(ElideJPEG) && ElideJPEG)
   STATICM("XWD",RegisterXWDImage,UnregisterXWDImage),
 #endif /* defined(HasX11) */
   STATICM("YUV",RegisterYUVImage,UnregisterYUVImage)
