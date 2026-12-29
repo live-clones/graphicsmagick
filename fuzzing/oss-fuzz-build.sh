@@ -1690,7 +1690,8 @@ MARKER
        set +x
     fi
 
-    printf "\nOutput Disk Usage: %s \n" "$(du -sh ${OUT})"
+    printf "\nWork Disk Usage (\$WORK): %s \n" "$(du -sh ${WORK})"
+    printf "Out Disk Usage (\$OUT): %s \n" "$(du -sh ${OUT})"
 }
 
 set +x
