@@ -82,6 +82,9 @@
 # OUT=/out
 # SRC=/src
 
+#  Use 'set -x' to enable shell tracing
+set +x
+
 printf "SANITIZER=%s\n" "${SANITIZER}"
 printf "ARCHITECTURE=%s\n" "${ARCHITECTURE}"
 printf "FUZZING_ENGINE=%s\n" "${FUZZING_ENGINE}"
@@ -265,9 +268,6 @@ ls -l "${OUT}"
 rm -f "${OUT}"/*_fuzzer
 
 BUILD="${WORK}"/build
-
-#  Use 'set -x' to enable shell tracing
-set -x
 
 # build brotli
 # pkgconfig: libbrotlicommon.pc, libbrotlidec.pc, libbrotlienc.pc
@@ -1730,8 +1730,9 @@ MARKER
        set +x
     fi
 
-    printf "\nWork Disk Usage (\$WORK): %s \n" "$(du -sh ${WORK})"
-    printf "Out Disk Usage (\$OUT): %s \n" "$(du -sh ${OUT})"
+    printf "\n"
+    printf "Disk Usage  \$WORK : %s \n" "$(du -sh ${WORK})"
+    printf "Disk Usage  \$OUT  : %s \n" "$(du -sh ${OUT})"
 }
 
 set +x
