@@ -1,3 +1,9 @@
+2026-12-30  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
+
+        * fuzzing/oss-fuzz-build.sh: Improve build robustness against
+        Dockerfile being out of sync by disabling enable values if the
+        necessary subdirectory is not present.
+
 2026-12-29  Bob Friesenhahn  <bfriesen@simple.dallas.tx.us>
 
         * magick/static.c: Add support for eliding static coder

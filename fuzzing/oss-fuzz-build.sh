@@ -134,6 +134,56 @@ enable_pixarlog=$enable_zlib
 # Set to true to build libtiff using Cmake, otherwise Autotools are used.
 enable_libtiff_cmake=false
 
+# Bash function to verify that subdirectory under $SRC exists and set its
+# associated enable_foo value to false if the subdirectory does not.
+#
+# e.g. disable_if_subdir_missing "enable_png" "libpng"
+disable_if_subdir_missing() {
+    local name="$1"
+    local subdir="$2"
+    local var_name="${name}"
+    local -n enabled="$var_name"
+    local dir="${SRC}/${subdir}"
+
+    if [[ "$enabled" == true ]] && [[ ! -d "$dir" ]]; then
+        printf '%s not present! Disabling %s...\n' "$dir" "$name" >&2
+        enabled=false
+    fi
+}
+
+#
+# Disable enable values if associated source directory does not exist
+#
+disable_if_subdir_missing "enable_aom" "aom"
+disable_if_subdir_missing "enable_brotli" "brotli"
+disable_if_subdir_missing "enable_bzip2" "bzip2"
+disable_if_subdir_missing "enable_dav1d" "dav1d"
+disable_if_subdir_missing "enable_freetype" "freetype"
+disable_if_subdir_missing "enable_heif" "libheif"
+disable_if_subdir_missing "enable_jasper" "jasper"
+disable_if_subdir_missing "enable_jbig" "jbigkit"
+disable_if_subdir_missing "enable_jpeg" "libjpeg-turbo"
+disable_if_subdir_missing "enable_jxl" "libjxl"
+disable_if_subdir_missing "enable_lcms" "Little-CMS"
+disable_if_subdir_missing "enable_lerc" "lerc"
+disable_if_subdir_missing "enable_libde265" "libde265"
+disable_if_subdir_missing "enable_libdeflate" "libdeflate"
+disable_if_subdir_missing "enable_libwmf" "libwmf"
+disable_if_subdir_missing "enable_libzip" "libzip"
+disable_if_subdir_missing "enable_openh264" "openh264"
+disable_if_subdir_missing "enable_openjpeg" "openjpeg"
+disable_if_subdir_missing "enable_openjph" "OpenJPH"
+disable_if_subdir_missing "enable_png" "libpng"
+disable_if_subdir_missing "enable_tiff" "libtiff"
+disable_if_subdir_missing "enable_vvdec" "vvdec"
+disable_if_subdir_missing "enable_vvenc" "vvenc"
+disable_if_subdir_missing "enable_webp" "libwebp"
+disable_if_subdir_missing "enable_x265" "x265"
+disable_if_subdir_missing "enable_xml" "libxml2"
+disable_if_subdir_missing "enable_xz" "xz"
+disable_if_subdir_missing "enable_zlib" "zlib"
+disable_if_subdir_missing "enable_zstd" "zstd"
+
 # Possible SANITIZER values are:
 #
 #  address, coverage, hwaddress, introspector, memory, none, thread, undefined
@@ -219,14 +269,11 @@ BUILD="${WORK}"/build
 #  Use 'set -x' to enable shell tracing
 set -x
 
-# For some reason, libxml2 requires automake 1.16.3 or later, and this
-# is handled by Dockerfile rules!
-
 # build brotli
 # pkgconfig: libbrotlicommon.pc, libbrotlidec.pc, libbrotlienc.pc
 # PKG_CONFIG_PATH=/work/lib/pkgconfig:/usr/lib/pkgconfig pkg-config --static libbrotlidec  --libs
 #    -L/usr/local/lib -lbrotli -pthread
-if ($enable_brotli) && [ -d "${SRC}"/brotli ]
+if ($enable_brotli)
 then
     printf "\n\n==== Building brotli...\n"
     (
@@ -254,7 +301,7 @@ fi
 # build zlib
 # PKG_CONFIG_PATH=/work/lib/pkgconfig:/usr/lib/pkgconfig pkg-config --static zlib --libs
 #    -L/work/lib -lz
-if ($enable_zlib) && [ -d "${SRC}"/zlib ]
+if ($enable_zlib)
 then
     printf "\n\n=== Building zlib...\n"
     ZLIB_SRC="${SRC}/zlib"
@@ -274,7 +321,7 @@ fi
 # build xz
 # PKG_CONFIG_PATH=/work/lib/pkgconfig:/usr/lib/pkgconfig pkg-config --static liblzma --libs
 #    -L/work/lib -llzma -pthread -lpthread
-if ($enable_xz) && [ -d "${SRC}"/xz ]
+if ($enable_xz)
 then
     printf "\n\n=== Building xz...\n"
     (
@@ -310,7 +357,7 @@ fi
 # build zstd
 # PKG_CONFIG_PATH=/work/lib/pkgconfig:/usr/lib/pkgconfig pkg-config --static libzstd --libs
 #    -L/usr/local/lib -lzstd -pthread
-if ($enable_zstd) && [ -d "${SRC}"/zstd ]
+if ($enable_zstd)
 then
     printf "\n\n==== Building zstd...\n"
     (
@@ -337,7 +384,7 @@ fi
 
 # PKG_CONFIG_PATH=/work/lib/pkgconfig:/usr/lib/pkgconfig pkg-config --static libpng --libs
 #    -L/work/lib -lpng16 -lm -lz
-if ($enable_png) && [ -d "${SRC}"/libpng ]
+if ($enable_png)
 then
     printf "\n\n=== Building libpng...\n"
     (
@@ -361,7 +408,7 @@ then
     )
 fi
 
-if ($enable_xml) && [ -d "${SRC}"/libxml2 ]
+if ($enable_xml)
 then
     printf "\n\n=== Building libxml2...\n"
     (
@@ -399,7 +446,7 @@ fi
 # build libjpeg-turbo
 # PKG_CONFIG_PATH=/work/lib/pkgconfig:/usr/lib/pkgconfig pkg-config --static libjpeg --libs
 #     -L/work/lib -ljpeg
-if ($enable_jpeg) && [ -d "${SRC}"/libjpeg-turbo ]
+if ($enable_jpeg)
 then
     printf "\n\n=== Building libjpeg-turbo...\n"
     (
@@ -424,7 +471,7 @@ then
     )
 fi
 
-if ($enable_webp) && [ -d "${SRC}"/libwebp ]
+if ($enable_webp)
    then
        # Build webp
        # PKG_CONFIG_PATH=/work/lib/pkgconfig:/usr/lib/pkgconfig pkg-config --static libwebp --libs
@@ -463,7 +510,7 @@ if ($enable_webp) && [ -d "${SRC}"/libwebp ]
        )
 fi
 
-if ($enable_bzip2) && [ -d "${SRC}"/bzip2 ]
+if ($enable_bzip2)
 then
     printf "\n\n=== Building bzip2...\n"
     (
@@ -492,7 +539,7 @@ then
 fi
 
 # Build libjbig
-if ($enable_jbig) && [ -d "${SRC}"/jbigkit ]
+if ($enable_jbig)
 then
     printf "\n\n=== Building jbigkit...\n"
     (
@@ -521,7 +568,7 @@ then
 fi
 
 # Build libdeflate
-if ($enable_libdeflate) && [ -d "${SRC}"/libdeflate ]
+if ($enable_libdeflate)
 then
     printf "\n\n=== Building libdeflate...\n"
     (
@@ -549,7 +596,7 @@ fi
 # Build Lerc
 # FIXME: Libtiff fails to find lerc_decode in -lLerc because it is missing standard C++ library symbols
 # /work/lib/pkgconfig/Lerc.pc says "-lstdc++"
-if ($enable_lerc) && [ -d "${SRC}"/lerc ]
+if ($enable_lerc)
 then
     printf "\n\n=== Building lerc...\n"
     (
@@ -577,7 +624,7 @@ then
 fi
 
 # Build OpenJPEG
-if ($enable_openjpeg) && [ -d "${SRC}"/openjpeg ]
+if ($enable_openjpeg)
 then
     printf "\n\n=== Building openjpeg...\n"
     (
@@ -612,7 +659,7 @@ fi
 #    -L/work/lib -llcms2 -lm -lpthread
 # liblcms2 does not test for library dependencies using pkg-config!
 # LIBS="`pkg-config --static --libs-only-l zlib libjpeg libtiff-4`"
-if ($enable_lcms) && [ -d "${SRC}"/Little-CMS ]
+if ($enable_lcms)
 then
     printf "\n\n=== Building Little-CMS...\n"
     (
@@ -645,7 +692,7 @@ else
 fi
 
 # Build libjxl
-if ($enable_jxl) && [ -d "${SRC}"/libjxl ]
+if ($enable_jxl)
 then
     #  PKG_CONFIG_PATH=/work/lib/pkgconfig:/usr/lib/pkgconfig pkg-config --static libjxl_threads --libs
     #    -L/work/lib -ljxl_threads -lm
@@ -709,7 +756,7 @@ fi
 # Force LIBS=-lc++ so that test for C++ library Lerc works
 LIBTIFF_EXTRA_LIBS="${LIBTIFF_EXTRA_LIBS} -lc++"
 
-if ($enable_tiff) && [ -d "${SRC}"/libtiff ]
+if ($enable_tiff)
 then
     printf "\n\n=== Building libtiff...\n"
     (
@@ -838,7 +885,7 @@ fi
 #
 # Disable 'harfbuzz' to avoid compilation error of autofit module due
 # to "use of undeclared identifier 'RTLD_DEFAULT'".
-if ($enable_freetype) && [ -d "${SRC}"/freetype ]
+if ($enable_freetype)
 then
     printf "\n\n=== Building freetype...\n"
     (
@@ -872,35 +919,31 @@ then
     )
 fi
 
-if ($enable_heif) && [ -d "${SRC}"/libheif ]
+if ($enable_heif)
 then
     # Build libx264 (H.264 encoder)
 
-    if ($enable_x264) && [ -d "${SRC}"/x264 ]
+    if ($enable_x264)
     then
         (
             LIBX264_SRC="${SRC}"/x264
+            LIBX264_BUILD="${BUILD}"/x264
+            rm -rf "${LIBX264_BUILD}"
+            mkdir -p "${LIBX264_BUILD}"
+            cd "${LIBX264_BUILD}"
 
-            if [ -d "${LIBX264_SRC}" ]
-            then
-                LIBX264_BUILD="${BUILD}"/x264
-                rm -rf "${LIBX264_BUILD}"
-                mkdir -p "${LIBX264_BUILD}"
-                cd "${LIBX264_BUILD}"
-
-                printf "\n\n=== Building libx264 ...\n"
-                "${LIBX264_SRC}"/configure \
-                                --prefix="${WORK}" \
-                                --enable-static \
-                                --disable-bashcompletion \
-                                --disable-opencl \
-                                --disable-asm \
-                                --disable-cli \
-                                --extra-cflags="-I${WORK}/include ${CFLAGS} -fPIC" \
-                                --extra-ldflags="${LDFLAGS:-} -L${WORK}/lib"
-                make -j"$(nproc)"
-                make install
-            fi
+            printf "\n\n=== Building libx264 ...\n"
+            "${LIBX264_SRC}"/configure \
+                            --prefix="${WORK}" \
+                            --enable-static \
+                            --disable-bashcompletion \
+                            --disable-opencl \
+                            --disable-asm \
+                            --disable-cli \
+                            --extra-cflags="-I${WORK}/include ${CFLAGS} -fPIC" \
+                            --extra-ldflags="${LDFLAGS:-} -L${WORK}/lib"
+            make -j"$(nproc)"
+            make install
         )
     fi
 
@@ -915,7 +958,7 @@ then
     #
 
     # The source for this is in source/x265.pc.in
-    if ($enable_x265) && [ -d "${SRC}"/x265 ]
+    if ($enable_x265)
     then
         (
             LIBX265_SRC="${SRC}"/x265
@@ -970,7 +1013,7 @@ then
     #
     # PKG_CONFIG_PATH=/work/lib/pkgconfig:/usr/lib/pkgconfig pkg-config --static libde265 --libs
     #     -L/work/lib -lde265 -lc++
-    if ($enable_libde265) && [ -d "${SRC}"/libde265 ]
+    if ($enable_libde265)
     then
         (
             printf "\n\n=== Building libde265...\n"
@@ -1003,7 +1046,7 @@ then
     fi
 
     # Build openh264
-    if ($enable_openh264) && [ -d "${SRC}"/openh264 ]
+    if ($enable_openh264)
     then
         printf "\n\n=== Building openh264...\n"
         (
@@ -1035,7 +1078,7 @@ then
     # Build libaom (a mixed C/C++ library)
     # PKG_CONFIG_PATH=/work/lib/pkgconfig:/usr/lib/pkgconfig pkg-config --static aom --libs
     #    -L/work/lib -laom -lm -lpthread
-    if ($enable_aom) && [ -d "${SRC}"/aom ]
+    if ($enable_aom)
     then
         (
             printf "\n\n=== Building libaom...\n"
@@ -1074,7 +1117,7 @@ then
     fi
 
     # Build dav1d, a fast AV1 decoder
-    if ($enable_dav1d) && [ -d "${SRC}"/dav1d ]
+    if ($enable_dav1d)
     then
         (
             printf "\n\n=== Building dav1d...\n"
@@ -1105,7 +1148,7 @@ then
     fi
 
     # Build OpenJPH
-    if ($enable_openjph) && [ -d "${SRC}"/OpenJPH ]
+    if ($enable_openjph)
     then
         (
             printf "\n\n=== Building OpenJPH...\n"
@@ -1146,7 +1189,7 @@ then
     fi
 
     # Build vvdec
-    if ($enable_vvdec) && [ -d "${SRC}"/vvdec ]
+    if ($enable_vvdec)
     then
         (
             printf "\n\n=== Building vvdec...\n"
@@ -1181,7 +1224,7 @@ then
     fi
 
     # Build vvenc
-    if ($enable_vvenc) && [ -d "${SRC}"/vvenc ]
+    if ($enable_vvenc)
     then
         (
             printf "\n\n=== Building vvenc...\n"
@@ -1308,7 +1351,7 @@ then
 
 fi
 
-if ($enable_jasper) && [ -d "${SRC}"/jasper ]
+if ($enable_jasper)
 then
     printf "\n\n=== Building %s/jasper...\n" "${SRC}"
     (
@@ -1363,40 +1406,37 @@ fi
 # Hopefully not required in order to work. Libzip's own oss-fuzz build
 # seems to dynamically link with OpenSSL and expects the same shared
 # library on the fuzzing host.
-if ($enable_libzip) && [ -d "${SRC}"/libzip ]
+if ($enable_libzip)
 then
-    if [ -d "${SRC}"/libzip ]
-    then
-        printf "\n\n=== Building libzip...\n"
-        (
-            LIBZIP_SRC="${SRC}"/libzip
-            LIBZIP_BUILD="${BUILD}/libzip"
+    printf "\n\n=== Building libzip...\n"
+    (
+        LIBZIP_SRC="${SRC}"/libzip
+        LIBZIP_BUILD="${BUILD}/libzip"
 
-            rm -rf "${LIBZIP_BUILD}"
-            mkdir -p "${LIBZIP_BUILD}"
-            cd "${LIBZIP_BUILD}"
+        rm -rf "${LIBZIP_BUILD}"
+        mkdir -p "${LIBZIP_BUILD}"
+        cd "${LIBZIP_BUILD}"
 
-            cmake \
-                -DBUILD_SHARED_LIBS=off \
-                -DCMAKE_BUILD_TYPE=Debug \
-                -DCMAKE_C_COMPILER="${CC}" \
-                -DCMAKE_C_FLAGS="${CFLAGS} -fPIC" \
-                -DCMAKE_INSTALL_PREFIX="${WORK}" \
-                -DCMAKE_VERBOSE_MAKEFILE:BOOL=TRUE \
-                -DBUILD_DOC=OFF \
-                -DBUILD_EXAMPLES=OFF \
-                -DBUILD_OSSFUZZ=OFF \
-                -DBUILD_REGRESS=OFF \
-                -DBUILD_TOOLS=ON \
-                -DENABLE_GNUTLS=OFF \
-                -DENABLE_MBEDTLS=OFF \
-                -DENABLE_OPENSSL=OFF \
-                -DHAVE_CRYPTO=OFF  \
-                "${LIBZIP_SRC}"
+        cmake \
+            -DBUILD_SHARED_LIBS=off \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_COMPILER="${CC}" \
+            -DCMAKE_C_FLAGS="${CFLAGS} -fPIC" \
+            -DCMAKE_INSTALL_PREFIX="${WORK}" \
+            -DCMAKE_VERBOSE_MAKEFILE:BOOL=TRUE \
+            -DBUILD_DOC=OFF \
+            -DBUILD_EXAMPLES=OFF \
+            -DBUILD_OSSFUZZ=OFF \
+            -DBUILD_REGRESS=OFF \
+            -DBUILD_TOOLS=ON \
+            -DENABLE_GNUTLS=OFF \
+            -DENABLE_MBEDTLS=OFF \
+            -DENABLE_OPENSSL=OFF \
+            -DHAVE_CRYPTO=OFF  \
+            "${LIBZIP_SRC}"
             make -j"$(nproc)"
             make install
-        )
-    fi
+    )
 fi
 
 # PKG_CONFIG_PATH=/work/lib/pkgconfig:/usr/lib/pkgconfig pkg-config --static libwmf --libs
@@ -1404,7 +1444,7 @@ fi
 #
 # We only build libwmflite, which has no dependencies.
 # There is no pkg-config support for libwmflite (but there is for libwmf).
-if ($enable_libwmf) && [ -d "${SRC}"/libwmf ]
+if ($enable_libwmf)
 then
     printf "\n\n=== Building libwmf...\n"
     (
