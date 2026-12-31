@@ -69,6 +69,7 @@ version of this page.
 .. _`UBSan` : https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html
 .. _`oss-fuzz` : https://github.com/google/oss-fuzz
 .. _`oss-fuzz open issues` : https://issues.oss-fuzz.com/issues?q=status:open%20graphicsmagick
+.. _`oss-fuzz build status` : https://oss-fuzz-build-logs.storage.googleapis.com/index.html#graphicsmagick
 .. _`Coverity Analysis Metrics` : https://scan.coverity.com/projects/graphicsmagick
 
 GraphicsMagick is the swiss army knife of image processing. Comprised
@@ -132,9 +133,11 @@ other popular software:
 
   * GM suffers from fewer security issues and exploits than ImageMagick.
 
-  * GM participates in Google's `oss-fuzz`_ project since 2018 (see `oss-fuzz open issues`_).
+  * GM participates in Google's `oss-fuzz`_ project since 2018 (see
+    `oss-fuzz open issues`_ and `oss-fuzz build status`_).
 
-  * GM's Google `oss-fuzz`_ historical metrics are much better (e.g. 9/923 vs 56/2334 open).
+  * GM's Google `oss-fuzz`_ historical metrics are much better
+    (e.g. 4/939 vs 41/2347 open).
 
   * GM `valgrind`_'s 100% clean (memcheck and helgrind).
 
@@ -142,9 +145,9 @@ other popular software:
 
   * GM passes undefined behavior testing using `UBSan`_.
 
-  * GM has 0.00 (zero) defects per 1000 lines of code (377,321 total
+  * GM has 0.00 (zero) defects per 1000 lines of code (378,166 total
     lines of code analyzed) according to `Coverity Analysis Metrics`_
-    on October 25, 2026.
+    on December 22, 2026.
 
   * GM has zero issues detected by Clang 21 scan-build.
 
