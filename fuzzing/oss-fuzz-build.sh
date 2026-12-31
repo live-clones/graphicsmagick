@@ -94,10 +94,6 @@ printf "WORK=%s\n" "${WORK}"
 printf "OUT=%s\n" "${OUT}"
 printf "SRC=%s\n" "${SRC}"
 
-# Libtiff build now requires autoconf-archive
-# This should be moved to the Dockerfile
-apt-get install -y autoconf-archive
-
 # Enable values for libraries
 enable_aom=true
 enable_brotli=true
